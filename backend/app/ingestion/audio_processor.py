@@ -1,0 +1,2 @@
+class AudioProcessor:
+    pass

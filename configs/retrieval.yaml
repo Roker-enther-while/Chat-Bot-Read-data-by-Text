@@ -1,0 +1,10 @@
+fusion:
+  method: rrf
+  rrf_k: 60
+weights:
+  visual: 0.30
+  text: 0.25
+  ocr: 0.15
+  transcript: 0.15
+  object: 0.10
+  metadata: 0.05

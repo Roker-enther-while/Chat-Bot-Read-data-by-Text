@@ -1,0 +1,2 @@
+class OCRModel:
+    pass

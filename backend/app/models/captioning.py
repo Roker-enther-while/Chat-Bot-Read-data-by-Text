@@ -1,0 +1,2 @@
+class CaptioningModel:
+    pass

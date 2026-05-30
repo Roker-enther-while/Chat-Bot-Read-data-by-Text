@@ -1,0 +1,2 @@
+class VideoProcessor:
+    pass
