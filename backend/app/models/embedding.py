@@ -85,11 +85,12 @@ class SentenceTransformerTextEmbeddingModel(TextEmbeddingModel):
             raise EmbeddingRuntimeError(f"SentenceTransformer text embedding failed: {exc}") from exc
 
     def _resolve_dimension(self) -> int:
-        getter = getattr(self._model, "get_sentence_embedding_dimension", None)
-        if callable(getter):
-            dimension = getter()
-            if dimension:
-                return int(dimension)
+        for attr in ("get_embedding_dimension", "get_sentence_embedding_dimension"):
+            getter = getattr(self._model, attr, None)
+            if callable(getter):
+                dimension = getter()
+                if dimension:
+                    return int(dimension)
         sample = _to_float_list(self._model.encode("dimension probe", normalize_embeddings=True))
         return len(sample)
 
@@ -128,11 +129,12 @@ class SentenceTransformerImageEmbeddingModel(ImageEmbeddingModel):
             raise EmbeddingRuntimeError(f"SentenceTransformer image-text embedding failed: {exc}") from exc
 
     def _resolve_dimension(self) -> int:
-        getter = getattr(self._model, "get_sentence_embedding_dimension", None)
-        if callable(getter):
-            dimension = getter()
-            if dimension:
-                return int(dimension)
+        for attr in ("get_embedding_dimension", "get_sentence_embedding_dimension"):
+            getter = getattr(self._model, attr, None)
+            if callable(getter):
+                dimension = getter()
+                if dimension:
+                    return int(dimension)
         sample = _to_float_list(self._model.encode("dimension probe", normalize_embeddings=True))
         return len(sample)
 
