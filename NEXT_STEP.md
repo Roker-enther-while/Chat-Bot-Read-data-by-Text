@@ -35,6 +35,29 @@ Expected useful output:
 - validation
 - explanation
 
+## DATA SOURCE
+
+### Primary data source
+
+The intended primary dataset is the official AI Challenge 2026 multimedia dataset released by the organizers.
+
+Current status:
+- Dataset name: **NEED_CONFIRMATION**
+- Download URL: **NEED_CONFIRMATION**
+- Access method: **NEED_CONFIRMATION**
+- Expected modalities: image, video, audio, text
+- Used for final evaluation/demo: YES, when available
+
+When the official dataset is provided, place it under `data/official/` and set `DATA_SOURCE_MODE=official`.
+
+### Local demo data source
+
+Used only for local smoke/demo testing:
+- `data/demo/` — sample manifest and queries
+- `data/demo_live/` — generated demo data for UI testing
+
+This data is **not** a replacement for the official contest dataset.
+
 ## CURRENT EXECUTION OBJECTIVE
 
 All implementation phases (2.5 through 2.15) are DONE.

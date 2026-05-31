@@ -1,5 +1,7 @@
 # Known Limitations
 
+- Official AI Challenge 2026 dataset is not yet available. Dataset name, download URL, and access method are NEED_CONFIRMATION.
+- Generated demo data (`data/demo/`, `data/demo_live/`) is for local smoke testing only, not a replacement for the official contest dataset.
 - Docker runtime verification is blocked when Docker Desktop/daemon is unavailable.
 - OCR defaults to deterministic mock behavior. PaddleOCR is optional and not installed in the default dependency set.
 - `OCR_USE_GPU=true` requires a GPU-capable PaddleOCR/PaddlePaddle runtime installed outside the default MVP setup.

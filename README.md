@@ -91,8 +91,47 @@ Important variables:
 - `EMBEDDING_DEVICE`
 - `EMBEDDING_FALLBACK_TO_MOCK`
 - `NEXT_PUBLIC_API_BASE_URL`
+- `DATA_SOURCE_MODE`
+- `OFFICIAL_DATA_ROOT`
+- `DEMO_DATA_ROOT`
 
 No API keys are hard-coded.
+
+## Data Sources
+
+### Primary data source
+
+The intended primary dataset is the official AI Challenge 2026 multimedia dataset released by the organizers.
+
+Current status:
+- Dataset name: **NEED_CONFIRMATION**
+- Download URL: **NEED_CONFIRMATION**
+- Access method: **NEED_CONFIRMATION**
+- Expected modalities: image, video, audio, text
+- Used for final evaluation/demo: YES, when available
+
+When the official dataset is provided, place it under `data/official/` and set:
+
+```text
+DATA_SOURCE_MODE=official
+OFFICIAL_DATA_ROOT=data/official
+```
+
+### Local demo data source
+
+Used only for local smoke/demo testing:
+
+- `data/demo/` — sample manifest and queries
+- `data/demo_live/` — generated demo data for UI testing
+
+This data is **not** a replacement for the official contest dataset.
+
+Set in `.env`:
+
+```text
+DATA_SOURCE_MODE=demo
+DEMO_DATA_ROOT=data/demo_live
+```
 
 ## Run With Docker Compose
 

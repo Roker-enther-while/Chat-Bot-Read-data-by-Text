@@ -72,6 +72,10 @@ class Settings(BaseSettings):
     minio_bucket: str = "vietmira-media"
     minio_secure: bool = False
 
+    data_source_mode: str = "demo"
+    official_data_root: Path = Path("./data/official")
+    demo_data_root: Path = Path("./data/demo_live")
+
     media_root: Path = Path("./data/media")
     storage_root: Path = Path("./data/raw")
     processed_root: Path = Path("./data/processed")
