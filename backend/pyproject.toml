@@ -16,7 +16,9 @@ dependencies = [
   "psycopg[binary]>=3.2.0",
   "qdrant-client>=1.11.0",
   "redis>=5.0.8",
-  "python-multipart>=0.0.9"
+  "python-multipart>=0.0.9",
+  "pillow>=10.4.0",
+  "opencv-python-headless==4.10.0.84"
 ]
 
 [project.optional-dependencies]

@@ -8,7 +8,9 @@ const config: Config = {
         ink: "#111827",
         signal: "#00a36c",
         amberline: "#f59e0b",
-        panel: "#f7f7f2"
+        panel: "#f7f7f2",
+        warn: "#b45309",
+        danger: "#b91c1c"
       }
     }
   },

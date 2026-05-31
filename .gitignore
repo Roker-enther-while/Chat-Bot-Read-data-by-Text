@@ -13,6 +13,13 @@ npm-debug.log*
 
 data/media/*
 !data/media/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+reports/*
+!reports/.gitkeep
 
 .DS_Store
 Thumbs.db

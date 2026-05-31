@@ -1,12 +1,13 @@
 # NOTICE
 
-## Source Reference
+No external source code was copied or adapted for this MVP.
 
-No external repository code has been copied or adapted for Milestone 1.
+Public repositories may be reviewed for architectural inspiration only in future work. If any external repository code is copied or adapted later, add a source reference before committing the change.
 
-Future references must use this format:
+## Source Reference Template
 
 ### Repo
+
 - Name:
 - URL:
 - License:

@@ -2,12 +2,67 @@
 
 Vietnamese Multimedia Intelligent Retrieval Assistant.
 
-VietMIRA is a local-first multimedia retrieval system for image, video, audio, and text search. Milestone 1 provides a runnable Docker Compose skeleton with FastAPI, Next.js, PostgreSQL, Qdrant, Redis, and MinIO.
+VietMIRA is a local-first multimedia retrieval system for image, video, audio, and text collections. It supports two competition workflows:
 
-## Quick Start
+- Interactive mode: users search and inspect evidence through the Next.js UI.
+- Auto mode: external systems call the API and receive top-k JSON answers.
+
+The MVP is designed to run without GPU or heavy model downloads. OCR, captioning, embeddings, ASR, and reranking are deterministic mock implementations behind replaceable interfaces.
+
+## Architecture
+
+```text
+User query
+  -> QueryPlanner
+  -> Retriever set selected by modality
+  -> RRF fusion
+  -> EvidenceValidator
+  -> AnswerComposer
+  -> UI result grid or auto JSON response
+```
+
+Services:
+
+- Backend: FastAPI, SQLAlchemy, Alembic, pytest.
+- Frontend: Next.js, TypeScript, Tailwind CSS.
+- Metadata DB: PostgreSQL.
+- Vector DB: Qdrant, optional/degraded in local tests.
+- Queue/cache: Redis scaffold.
+- Storage: local filesystem under `data/raw` and `data/processed`; MinIO is configured in Docker Compose for future object storage.
+
+## Requirements
+
+- Python 3.11+ for Docker images. Local tests in this workspace were run with Python 3.10.
+- Node.js compatible with the installed Next.js toolchain.
+- Docker Desktop for full Compose runtime.
+
+Docker daemon note: if Docker Desktop is stopped, `docker compose up --build` cannot be verified. This is tracked as an environment limitation, not a code failure.
+
+## Environment
+
+Copy `.env.example` to `.env` for local overrides:
 
 ```bash
-cd vietmira
+cp .env.example .env
+```
+
+Important variables:
+
+- `DATABASE_URL`
+- `QDRANT_URL`
+- `REDIS_URL`
+- `STORAGE_ROOT`
+- `PROCESSED_ROOT`
+- `IMAGE_COLLECTION_NAME`
+- `TEXT_COLLECTION_NAME`
+- `AUDIO_COLLECTION_NAME`
+- `NEXT_PUBLIC_API_BASE_URL`
+
+No API keys are hard-coded.
+
+## Run With Docker Compose
+
+```bash
 docker compose up --build
 ```
 
@@ -15,48 +70,198 @@ Services:
 
 - Backend API: http://localhost:8000/api/v1/health
 - Frontend: http://localhost:3000
-- Qdrant: http://localhost:6333/dashboard
+- Qdrant dashboard: http://localhost:6333/dashboard
 - MinIO console: http://localhost:9001
 
-## Milestone 1 Scope
+## Local Development
 
-Implemented:
-
-- Backend FastAPI app with `GET /api/v1/health`
-- Frontend Next.js search shell
-- Docker Compose services for backend, frontend, PostgreSQL, Qdrant, Redis, and MinIO
-- Project structure for future ingestion, retrieval, evidence, and evaluation milestones
-
-Not implemented yet:
-
-- Database migrations and CRUD
-- Upload and ingestion
-- Vector indexing and search
-- Full evidence composer and auto challenge API
-
-## Local Backend Test
+Backend:
 
 ```bash
 cd backend
 python -m pip install -e ".[dev]"
 pytest
+alembic upgrade head --sql
 ```
 
-## Database Migrations
-
-The backend reads `DATABASE_URL` from the environment. To initialize or upgrade PostgreSQL:
+Frontend:
 
 ```bash
-cd backend
-alembic upgrade head
+cd frontend
+npm install
+npm run lint
+npm run build
 ```
 
-Current migration:
+Repo-level verification used for this MVP:
 
-- `0001_initial_schema`: creates `assets`, `segments`, `evidence_items`, and `search_logs`.
+```bash
+pytest
+cd backend && alembic upgrade head --sql
+cd .. && docker compose config --quiet
+cd frontend && npm run lint && npm run build && npm audit --omit=dev
+```
 
-Unit tests use SQLite in-memory so CRUD tests run without Docker. Docker end-to-end acceptance remains pending until the Docker daemon is available on the host.
+## Upload Media
 
-## Configuration
+```bash
+curl -X POST "http://localhost:8000/api/v1/assets/upload" \
+  -F "file=@sample.jpg" \
+  -F "language_hint=vi" \
+  -F "source=local_test"
+```
 
-Copy `.env.example` to `.env` for local overrides. No API keys are hard-coded.
+Uploaded files are stored under:
+
+```text
+data/raw/{asset_id}/{safe_filename}
+```
+
+Supported upload extensions:
+
+- Images: `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`
+- Videos: `.mp4`, `.avi`, `.mov`, `.mkv`, `.webm`
+- Audio: `.wav`, `.mp3`, `.m4a`, `.flac`, `.ogg`
+- Text/documents: `.txt`, `.json`, `.csv`, `.md`, `.pdf`, `.docx`
+
+`.pdf` and `.docx` uploads are accepted as assets, but ingestion returns `not_supported_yet` in this MVP.
+
+## Ingest Media
+
+Image/video/audio/text ingestion uses one endpoint:
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/assets/{asset_id}/ingest" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "extract_keyframes": true,
+    "run_ocr": true,
+    "run_asr": true,
+    "run_captioning": true,
+    "run_object_detection": true,
+    "index_after_processing": true
+  }'
+```
+
+Implemented ingestion:
+
+- Image: width/height, one image segment, mock OCR/caption evidence, deterministic image embedding.
+- Video: OpenCV metadata, interval keyframes under `data/processed/{asset_id}/keyframes`, timestamped `video_frame` segments, mock OCR/caption/transcript evidence.
+- Audio: one audio segment with deterministic mock ASR transcript.
+- Text: `.txt`, `.md`, `.json`, `.csv` parsing, deterministic chunking, `text_chunk` evidence.
+
+Qdrant indexing is attempted when enabled. If Qdrant is unavailable, ingestion returns `completed_with_warnings` instead of crashing.
+
+## Interactive Search
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/search" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "Tim canh nguoi mac ao do dung gan xe may",
+    "mode": "interactive",
+    "top_k": 10,
+    "filters": {"asset_type": ["image", "video"]}
+  }'
+```
+
+Search response includes:
+
+- `parsed_query`: rule-based planner output.
+- `component_scores`: retriever-level scores.
+- `matched_evidence`: caption, OCR, transcript, objects, audio events, and text evidence.
+- `validation`: modality evidence checks, missing conditions, validation score.
+- `explanation`: evidence-based explanation without hallucinated fields.
+
+Retrievers:
+
+- `TextSparseRetriever`
+- `OCRRetriever`
+- `TranscriptRetriever`
+- `ObjectRetriever`
+- `ImageTextRetriever`
+- `MetadataRetriever`
+- `AudioEventRetriever`
+- `TemporalRetriever`
+
+Fusion uses Reciprocal Rank Fusion. Search logs persist parsed query, retriever outputs, final results, and latency.
+
+## Frontend UI
+
+Set:
+
+```bash
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
+```
+
+The UI provides:
+
+- Backend health and local asset list.
+- Search input, top-k, asset type, and modality focus controls.
+- Parsed query viewer.
+- Result grid with score, timestamps, validation score, and missing evidence badges.
+- Evidence panel with captions, OCR, transcript, text, objects, audio events, validation, and explanation.
+- Video player that opens `/api/v1/assets/{asset_id}/media` and seeks to `timestamp_start`.
+- Auto mode panel for `/api/v1/auto/search`.
+
+## Auto Challenge Mode
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/auto/search" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query_id": "q_001",
+    "query": "Find a person in a red shirt near a motorbike.",
+    "top_k": 10,
+    "return_format": "challenge_json",
+    "speed_mode": "balanced"
+  }'
+```
+
+Batch and export:
+
+```bash
+python scripts/batch_search.py --queries data/queries.sample.json --api-url http://localhost:8000 --output reports/answers.json
+python scripts/export_submission.py --answers reports/answers.json --output reports/challenge_submission.json
+```
+
+## Evaluation
+
+```bash
+python scripts/run_eval.py --queries data/eval.sample.json --api-url http://localhost:8000 --top-k 10 --output-dir reports
+```
+
+Metrics:
+
+- `Recall@1`
+- `Recall@5`
+- `Recall@10`
+- `MRR`
+- `latency_avg`
+- `latency_p50`
+- `latency_p95`
+
+Reports:
+
+- `reports/eval_report.json`
+- `reports/eval_report.csv`
+- `reports/eval_predictions.json`
+
+## Known Limitations
+
+- Docker end-to-end runtime remains pending until the Docker daemon is available.
+- OCR, captioning, embeddings, ASR, object detection, and reranking are deterministic mock implementations.
+- Qdrant indexing/search degrades safely when Qdrant is unavailable.
+- Video ingestion uses fixed-interval keyframes, not scene-boundary detection.
+- Temporal reasoning is MVP rule-based.
+- Upload size limits are not enforced by application-level config yet.
+- `.pdf` and `.docx` ingestion is intentionally `not_supported_yet`.
+- Evaluation validates API/metric plumbing, not real model quality.
+
+## Documentation
+
+- `docs/architecture.md`
+- `docs/api.md`
+- `docs/data_schema.md`
+- `docs/evaluation.md`
+- `NOTICE.md`

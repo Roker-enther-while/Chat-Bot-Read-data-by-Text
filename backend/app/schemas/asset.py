@@ -34,6 +34,21 @@ class AssetRead(AssetCreate):
     )
 
 
+class AssetUploadResponse(BaseModel):
+    asset_id: str
+    status: str
+    asset_type: str
+    original_filename: str
+    media_path: str
+    next_step: str = "run_ingestion"
+
+
+class AssetListResponse(BaseModel):
+    items: list[AssetRead]
+    limit: int
+    offset: int
+
+
 class SegmentBase(BaseModel):
     asset_id: str
     segment_type: str

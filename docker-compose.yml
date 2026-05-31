@@ -56,12 +56,27 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vietmira}:${POSTGRES_PASSWORD:-vietmira}@postgres:5432/${POSTGRES_DB:-vietmira}
       QDRANT_URL: http://qdrant:6333
       REDIS_URL: redis://redis:6379/0
+      IMAGE_EMBEDDING_DIM: 64
+      TEXT_EMBEDDING_DIM: 64
+      IMAGE_COLLECTION_NAME: image_frames_clip
+      TEXT_COLLECTION_NAME: text_chunks_dense
+      AUDIO_COLLECTION_NAME: audio_text_dense
+      ENABLE_QDRANT_INDEXING: "true"
       MEDIA_ROOT: /data/media
+      STORAGE_ROOT: /data/raw
+      PROCESSED_ROOT: /data/processed
+      VIDEO_KEYFRAME_INTERVAL_SECONDS: 5
+      VIDEO_MAX_KEYFRAMES: 20
+      TEXT_CHUNK_SIZE: 800
+      TEXT_CHUNK_OVERLAP: 100
+      MAX_TEXT_INGEST_CHARS: 200000
       HEALTH_FAIL_ON_DEPENDENCY_ERROR: "true"
     ports:
       - "8000:8000"
     volumes:
       - ./data/media:/data/media
+      - ./data/raw:/data/raw
+      - ./data/processed:/data/processed
     depends_on:
       postgres:
         condition: service_healthy
