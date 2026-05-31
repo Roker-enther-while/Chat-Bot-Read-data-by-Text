@@ -1,126 +1,309 @@
-# CLAUDE.md
+# CLAUDE.md — VietMIRA Agent Rules
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## PROJECT CHARTER
 
-## Project Overview
+### Project name
 
-**VietMIRA** (Vietnamese Multimedia Intelligent Retrieval Assistant) is a local-first multimedia retrieval system for searching across image, video, audio, and text collections. It supports two modes:
-- **Interactive**: Next.js web UI for search and evidence inspection
-- **Auto**: API-only mode returning top-k JSON answers (competition submission format)
+VietMIRA
 
-The MVP runs without GPU — all ML providers (OCR, captioning, embeddings, ASR, reranking) are mock by default with optional real providers via environment variables.
+### Core problem
 
-## Development Commands
+VietMIRA is built to solve a multimedia retrieval workflow problem: users need to upload media/documents, ingest them into searchable evidence segments, search across indexed content, run auto-search, evaluate retrieval results, and export submissions in a reproducible local/Docker environment.
 
-### Backend (Python / FastAPI)
+The system must support a staged AI-provider architecture where expensive or optional real models can be enabled later, while the default MVP remains runnable with safe mock providers.
+
+### Original goal
+
+INFERRED from project history: build a complete VietMIRA multimedia retrieval MVP that can be cloned, run locally, verified through tests/builds, and demonstrated end-to-end.
+
+Original required user-visible flow:
+
+1. Upload asset.
+2. Ingest asset.
+3. Segment/evidence creation.
+4. Vector indexing/search.
+5. Auto search.
+6. Evaluation.
+7. Export submission.
+
+### Current accepted goal
+
+Deliver a Dockerized, verifiable VietMIRA MVP with:
+
+- backend + frontend runtime
+- database/cache/vector/object storage services
+- upload → ingest → search → auto search → evaluation → export flow
+- provider-based AI model architecture
+- default mock behavior preserved
+- optional real provider integrations added phase by phase
+- reproducible verification evidence
+- clean git commits and pushed branch
+
+### Final product goal
+
+The final product should be a working multimedia retrieval platform that can be run with Docker Compose and demonstrated end-to-end. It should let a user upload assets, ingest them into evidence, search/retrieve relevant content, run auto-search, evaluate results, and export outputs.
+
+### Success criteria
+
+The project is considered successful when:
+
+- Docker runtime starts all required services.
+- Frontend and backend run successfully.
+- Upload → ingest → search → auto search → evaluation → export works end-to-end.
+- Test suite passes.
+- Frontend lint/build passes.
+- Docker Compose config validates.
+- Database migrations validate.
+- Default mock/fallback providers work without optional heavy model dependencies.
+- Real providers are configurable and optional.
+- Evidence reports are generated for runtime verification.
+- New phases are small, separately verified, committed, and pushed.
+
+### Required deliverables
+
+Required deliverables known from current project history:
+
+- Backend service.
+- Frontend application.
+- Docker Compose runtime.
+- Postgres service.
+- Qdrant vector service.
+- Redis service.
+- MinIO service.
+- Upload/ingest/search/auto-search/eval/export workflow.
+- Provider pattern for model integrations.
+- Runtime verification reports:
+  - `outputs/reports/docker_runtime_verification.md`
+  - `outputs/metrics/docker_runtime_verification.json`
+- Documentation:
+  - `README.md`
+  - `KNOWN_LIMITATIONS.md`
+  - `docs/architecture.md`
+- Agent continuity files:
+  - `CLAUDE.md`
+  - `NEXT_STEP.md`
+  - `AGENT_REPORT.md`
+  - `PHASE_LOG.md`
+
+### Mandatory technical milestones already accepted
+
+- MVP source verification.
+- Docker runtime verification.
+- Object Detection provider.
+- Next: Reranker provider.
+
+### Auxiliary / experimental / extension work
+
+These are useful but not core MVP blockers unless the active phase requires them:
+
+- Real YOLO runtime test.
+- Real model smoke tests requiring Python 3.11+.
+- Reranker score tuning.
+- Qdrant server/client version alignment.
+- Production hardening.
+- Better aligned evaluation sample dataset.
+- Real large-model provider runtime tests.
+
+### Deprecated / removed goals
+
+UNKNOWN. No explicit deprecated VietMIRA goal is known from the current history.
+
+### Non-goals / out-of-scope
+
+Unless a phase explicitly requests it, do not:
+
+- build unrelated UI features
+- refactor the entire backend/frontend
+- replace the provider architecture
+- make real model dependencies mandatory
+- download large models during tests
+- require GPU/real model runtime for default MVP
+- rewrite previous commits
+- change Docker runtime verification scope after it has passed
+- mix this project with TCN-Attention-BiLSTM, delivery routing, BBC GoodFood, Smart Scheduler, or other user projects
+
+### Hard constraints
+
+- Work only inside the current repository.
+- Preserve default mock behavior.
+- Preserve fallback behavior.
+- Keep optional real model integrations optional.
+- Do not break Docker default runtime.
+- Do not break existing upload/ingest/search/eval/export flow.
+- Do not claim real model runtime has been verified unless it actually ran.
+- Do not claim evaluation quality is high if ground truth sample was not ingested.
+- Do not commit unverified work.
+- Do not apply stash blindly.
+- Do not mix out-of-scope changes into phase commits.
+
+### Quality bar
+
+A phase is acceptable only when:
+
+- scope is small and clear
+- tests cover new behavior
+- old behavior is preserved
+- required verification commands pass
+- docs are updated if behavior/config changes
+- smoke scripts exit cleanly
+- commit message is phase-appropriate
+- `AGENT_REPORT.md` and `PHASE_LOG.md` are updated
+
+## WORKFLOW RULES
+
+### Required reading before work
+
+Before making changes, always read:
+
+1. `CLAUDE.md`
+2. `NEXT_STEP.md`
+3. `AGENT_REPORT.md`
+4. `PHASE_LOG.md`
+5. relevant source files
+6. relevant tests
+
+If any of these files are missing, recreate them from known project state before continuing.
+
+### Repo inspection before edits
+
+Always inspect current repo state first:
 
 ```bash
-cd backend
-python -m pip install -e ".[dev]"    # install with dev deps
-pytest                                # run all tests
-pytest backend/tests/test_search_service.py  # run single test file
-alembic upgrade head --sql            # check migrations without applying
-```
+git status
+git branch --show-current
+git log -3 --oneline
 
-### Frontend (Next.js / TypeScript)
+If the next phase involves stashed work, inspect stash before applying:
 
-```bash
-cd frontend
-npm install
-npm run dev       # dev server (next dev -H 0.0.0.0)
-npm run lint      # eslint
-npm run build     # production build
-npm audit --omit=dev
-```
+git stash list
+git stash show --stat stash@{0}
+git stash show --stat stash@{1}
 
-### Full Stack
+Use patch inspection before applying:
 
-```bash
-docker compose up --build             # run all services
-```
+git stash show -p stash@{0}
+git stash show -p stash@{1}
+Change policy
+Do not edit outside the active phase scope.
+Keep changes minimal.
+Prefer additive provider modules/config/tests over broad refactors.
+Preserve existing behavior when a feature is disabled.
+If a feature is optional, default should not require its dependency.
+If applying stash, apply only relevant files/changes.
+If conflict is unsafe, stop and report BLOCKER.
+Verification policy
 
-### Evaluation Scripts
+Do not report DONE unless phase-specific verification passes.
 
-```bash
-python scripts/batch_search.py --queries data/queries.sample.json --api-url http://localhost:8000 --output reports/answers.json
-python scripts/export_submission.py --answers reports/answers.json --output reports/challenge_submission.json
-python scripts/run_eval.py --queries data/eval.sample.json --api-url http://localhost:8000 --top-k 10 --output-dir reports
-python scripts/smoke_real_embeddings.py
-```
+For backend/provider phases, required baseline verification is:
 
-### Full Verification (CI-equivalent)
+cd backend && python -m pytest -q
+alembic upgrade head --sql
+docker compose config --quiet
+cd frontend && npm run lint
+cd frontend && npm run build
 
-```bash
-pytest
-cd backend && alembic upgrade head --sql
-cd .. && docker compose config --quiet
-cd frontend && npm run lint && npm run build && npm audit --omit=dev
-```
+For Reranker phase, also run:
 
-## Architecture
+python scripts/smoke_real_reranker.py
 
-### Search Pipeline (core flow)
+If a command fails:
 
-```
-User query
-  → QueryPlanner (rule-based intent/modality/object/temporal detection)
-  → Select retrievers based on detected modalities
-     (TextSparseRetriever always included as fallback)
-     (ImageTextRetriever, ObjectRetriever, OCRRetriever, TranscriptRetriever,
-      AudioEventRetriever, TemporalRetriever, MetadataRetriever)
-  → Reciprocal Rank Fusion
-  → EvidenceValidator (checks which modality conditions are met/missing)
-  → AnswerComposer (evidence-first result with explanation)
-  → SearchLog persisted to DB
-  → UI result grid or auto JSON response
-```
+read the error
+identify the smallest root-cause fix
+fix only that scope
+rerun the failed command
+update AGENT_REPORT.md
+Provider pattern rules
 
-### Key Directories
+Every AI/model provider must follow the established provider pattern:
 
-| Directory | Purpose |
-|---|---|
-| `backend/app/api/` | FastAPI route handlers (health, assets, ingestion, search, auto mode) |
-| `backend/app/core/` | Settings (`pydantic-settings`), error definitions, logging |
-| `backend/app/db/` | SQLAlchemy models, PostgreSQL session, CRUD, Qdrant client, Alembic migrations |
-| `backend/app/ingestion/` | Media processors: image, video, audio, text |
-| `backend/app/models/` | **Replaceable ML interfaces**: OCR, ASR, captioning, embedding, object detection, reranker (mock by default) |
-| `backend/app/search/` | Search pipeline: query planner, retrievers, RRF fusion, evidence validator, answer composer |
-| `backend/app/schemas/` | Pydantic request/response schemas |
-| `backend/app/storage/` | File storage abstraction (local filesystem) |
-| `backend/tests/` | pytest suite (in-memory SQLite, ~20 test files) |
-| `frontend/src/app/` | Next.js App Router pages |
-| `frontend/src/components/` | React UI components |
-| `frontend/src/lib/` | API client |
-| `configs/` | YAML configs for challenge mode, model providers, retrieval weights |
-| `scripts/` | CLI helpers for batch search, export, eval, ingestion, indexing |
-| `docs/` | architecture.md, api.md, data_schema.md, evaluation.md |
+config lives in backend settings/config
+default mock/disabled behavior is safe
+real provider is optional
+missing optional dependency:
+falls back to mock if fallback enabled
+raises clear error if fallback disabled
+tests must not download real models
+smoke scripts must support clean non-strict exit when optional dependencies are missing
 
-### Data Model (PostgreSQL)
+Known providers already following this direction:
 
-- **Asset** — a media file (image/video/audio/text) with metadata
-- **Segment** — time-bounded or logical chunk of an asset (keyframe, text chunk, audio segment)
-- **EvidenceItem** — OCR text, caption, transcript, objects, audio events attached to a segment
-- **SearchLog** — persisted search request/response with parsed query, retriever outputs, latency
+OCR
+ASR
+embedding
+captioning
+object detection
 
-### Services (Docker Compose)
+Current next provider:
 
-- **Backend**: FastAPI (port 8000)
-- **Frontend**: Next.js (port 3000)
-- **PostgreSQL 16**: metadata and evidence database
-- **Qdrant**: vector DB for dense retrieval (3 collections: image, text, audio)
-- **Redis**: queue/cache scaffold
-- **MinIO**: optional object storage
+reranker
+Commit policy
 
-### Model Provider System
+Only commit after verification passes.
 
-All ML models are behind replaceable interfaces in `backend/app/models/`. Default implementations are deterministic mocks. Real providers are enabled via environment variables:
-- `EMBEDDING_PROVIDER`: `mock` (default) or `sentence-transformers` (requires `pip install -e ".[embeddings]"`)
-- `OCR_PROVIDER`: `mock` (default) or `paddleocr` (requires `pip install -e ".[ocr]"`)
+Before commit:
 
-Configuration lives in `configs/models.yaml`.
+git status
+git diff --stat
 
-## Tech Stack
+Use phase-specific commit message. Current next expected commit:
 
-- **Backend**: Python 3.13, FastAPI, SQLAlchemy, Alembic, Qdrant, Redis, Pillow, OpenCV
-- **Frontend**: Next.js 16, React 18, TypeScript 5.6, Tailwind CSS, zustand, @tanstack/react-query, ESLint 9
-- **Infrastructure**: Docker Compose, PostgreSQL 16, Qdrant, Redis, MinIO
+git commit -m "feat: add configurable reranker provider"
+
+Push target:
+
+git push origin phase-2-real-model-baseline
+
+After push:
+
+git status
+git log -1 --oneline
+Report/log update policy
+
+At the end of every work session, update:
+
+AGENT_REPORT.md
+PHASE_LOG.md
+
+If DONE, record:
+
+files changed
+commands run
+verification result
+commit hash
+push result
+remaining issues
+next small step
+
+If blocked, record:
+
+exact command
+exact error
+attempted fixes
+why continuing is unsafe
+required human action
+KNOWN PROJECT FACTS
+Branches and commits
+
+Known branch:
+
+phase-2-real-model-baseline
+
+Known commits:
+
+0d7b0e8 feat: complete VietMIRA multimedia retrieval MVP
+34abf5b fix: Docker runtime verification - CORS JSON format and alembic.ini in Dockerfile
+db63f92 feat: add configurable object detection provider
+Current next phase
+
+Phase 3 — Reranker Provider.
+
+Known remaining issues
+Reranker provider is pending.
+Reranker implementation/config are currently in stash:
+stash@{0}: wip: reranker implementation
+stash@{1}: wip: reranker provider config
+Real YOLO runtime not verified because current local Python was reported as 3.10.6 while real smoke requires Python 3.11+.
+Qdrant warning: client 1.18.0 vs server 1.12.4.
+Eval sample recall was 0 because sample ground truth asset video_00012 had not been ingested.
