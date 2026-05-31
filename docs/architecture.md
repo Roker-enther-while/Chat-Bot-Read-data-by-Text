@@ -101,7 +101,7 @@ Speed modes:
 
 ## Model Replacement Points
 
-Current default implementations are deterministic mocks, except OCR now has an optional PaddleOCR provider and ASR has an optional Whisper provider:
+Current default implementations are deterministic mocks, except OCR now has an optional PaddleOCR provider, ASR has an optional Whisper provider, and captioning has an optional Transformers VLM provider:
 
 - OCR: `backend/app/models/ocr.py`
   - `MockOCRModel`: default deterministic fallback.
@@ -112,6 +112,9 @@ Current default implementations are deterministic mocks, except OCR now has an o
   - `WhisperASRModel`: optional real ASR provider selected with `ASR_PROVIDER=whisper`.
   - `get_asr_model(settings)`: provider factory with fallback and configuration validation.
 - Captioning: `backend/app/models/captioning.py`
+  - `MockCaptioningModel`: default deterministic fallback.
+  - `TransformersCaptioningModel`: optional real captioning provider selected with `CAPTIONING_PROVIDER=transformers_vlm`.
+  - `get_captioning_model(settings)`: provider factory with fallback and configuration validation.
 - Image/text embeddings: `backend/app/models/embedding.py`
   - `MockImageEmbeddingModel` and `MockTextEmbeddingModel`: default deterministic providers.
   - `SentenceTransformerImageEmbeddingModel`: optional CLIP-compatible image/text provider.
@@ -119,7 +122,7 @@ Current default implementations are deterministic mocks, except OCR now has an o
   - `get_image_embedding_model(settings)` and `get_text_embedding_model(settings)`: provider factories with fallback and configuration validation.
 - Object detection and reranking: interface placeholders
 
-Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts. PaddleOCR and Whisper can already be enabled via optional dependency installation and environment variables.
+Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts. PaddleOCR, Whisper, and Transformers VLM can already be enabled via optional dependency installation and environment variables.
 
 ## OCR Provider Configuration
 
@@ -143,6 +146,18 @@ ASR_FALLBACK_TO_MOCK=true
 ```
 
 Audio processor resolves ASR through `get_asr_model(settings)`. This keeps default tests and local development on mock ASR while allowing a real Whisper provider in configured environments.
+
+## Captioning Provider Configuration
+
+```text
+CAPTIONING_PROVIDER=mock|transformers_vlm
+CAPTIONING_MODEL=Salesforce/blip-image-captioning-base
+CAPTIONING_DEVICE=cpu
+CAPTIONING_FALLBACK_TO_MOCK=true
+CAPTIONING_MAX_NEW_TOKENS=64
+```
+
+Image and video processors resolve captioning through `get_captioning_model(settings)`. This keeps default tests and local development on mock captioning while allowing a real Transformers VLM provider in configured environments.
 
 ## Embedding Provider Configuration
 

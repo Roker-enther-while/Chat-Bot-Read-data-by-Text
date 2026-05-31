@@ -35,6 +35,10 @@ embeddings = [
 asr = [
   "openai-whisper>=20231117"
 ]
+captioning = [
+  "transformers>=4.35.0",
+  "torch>=2.0.0"
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

@@ -7,7 +7,7 @@ from app.core.config import Settings
 from app.db import crud
 from app.db.models import Asset
 from app.db.qdrant import ensure_collection, upsert_point
-from app.models.captioning import CaptioningModel
+from app.models.captioning import CaptioningModel, get_captioning_model
 from app.models.embedding import ImageEmbeddingModel, get_image_embedding_model
 from app.models.ocr import OCRModel, get_ocr_model
 from app.schemas.asset import SegmentCreate
@@ -29,7 +29,7 @@ class VideoProcessor:
         self.db = db
         self.settings = settings
         self.ocr_model = ocr_model or get_ocr_model(settings)
-        self.captioning_model = captioning_model or CaptioningModel()
+        self.captioning_model = captioning_model or get_captioning_model(settings)
         self.embedding_model = embedding_model or get_image_embedding_model(settings)
         self.storage = LocalStorage(settings.storage_root)
 

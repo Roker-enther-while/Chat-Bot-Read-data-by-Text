@@ -65,6 +65,11 @@ Important variables:
 - `ASR_LANGUAGE`
 - `ASR_DEVICE`
 - `ASR_FALLBACK_TO_MOCK`
+- `CAPTIONING_PROVIDER`
+- `CAPTIONING_MODEL`
+- `CAPTIONING_DEVICE`
+- `CAPTIONING_FALLBACK_TO_MOCK`
+- `CAPTIONING_MAX_NEW_TOKENS`
 - `IMAGE_EMBEDDING_PROVIDER`
 - `TEXT_EMBEDDING_PROVIDER`
 - `IMAGE_EMBEDDING_MODEL`
@@ -234,6 +239,46 @@ python scripts/smoke_real_asr.py --audio path/to/sample.wav
 
 The smoke script requires Python 3.11+ and `backend[asr]`.
 
+## Captioning Provider
+
+Default captioning remains deterministic mock:
+
+```bash
+CAPTIONING_PROVIDER=mock
+```
+
+Optional BLIP/Transformers VLM support can be enabled without changing ingestion APIs:
+
+```bash
+cd backend
+python -m pip install -e ".[captioning]"
+CAPTIONING_PROVIDER=transformers_vlm
+CAPTIONING_MODEL=Salesforce/blip-image-captioning-base
+CAPTIONING_DEVICE=cpu
+CAPTIONING_FALLBACK_TO_MOCK=true
+CAPTIONING_MAX_NEW_TOKENS=64
+```
+
+Behavior:
+
+- `CAPTIONING_PROVIDER=mock`: uses `MockCaptioningModel`, the default deterministic filename-based captioning.
+- `CAPTIONING_PROVIDER=transformers_vlm`: tries to import and run Transformers VLM (BLIP).
+- If Transformers/Torch is missing and `CAPTIONING_FALLBACK_TO_MOCK=true`, ingestion falls back to `MockCaptioningModel`.
+- If Transformers/Torch is missing and `CAPTIONING_FALLBACK_TO_MOCK=false`, startup/model creation raises a controlled configuration error.
+- `CAPTIONING_MODEL` accepts any HuggingFace image captioning model name.
+- `CAPTIONING_DEVICE=cpu` is the safest default. GPU use requires a compatible PyTorch/CUDA runtime.
+- `CAPTIONING_MAX_NEW_TOKENS` controls caption length. Default 64 is sufficient for most images.
+- First run downloads model weights (~990MB for `Salesforce/blip-image-captioning-base`).
+
+Smoke test real captioning without Docker or Qdrant:
+
+```bash
+python scripts/smoke_real_captioning.py
+python scripts/smoke_real_captioning.py --image path/to/sample.jpg
+```
+
+The smoke script requires Python 3.11+ and `backend[captioning]`.
+
 ## Embedding Providers
 
 Default embeddings remain deterministic mocks:
@@ -373,9 +418,11 @@ Reports:
 - Docker end-to-end runtime remains pending until the Docker daemon is available.
 - OCR defaults to deterministic mock; PaddleOCR is optional and not installed by default.
 - ASR defaults to deterministic mock; Whisper is optional and not installed by default.
+- Captioning defaults to deterministic mock; Transformers VLM (BLIP) is optional and not installed by default.
 - Embeddings default to deterministic mocks; sentence-transformers providers are optional and not installed by default.
-- Captioning, object detection, and reranking are deterministic mock implementations.
+- Object detection and reranking are deterministic mock implementations.
 - Video audio ASR is not yet integrated; video transcript remains mock/keyframe-level.
+- Vietnamese captions may require a different model or translation step; default BLIP generates English captions.
 - Qdrant indexing/search degrades safely when Qdrant is unavailable.
 - Video ingestion uses fixed-interval keyframes, not scene-boundary detection.
 - Temporal reasoning is MVP rule-based.

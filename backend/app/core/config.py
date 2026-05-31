@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     asr_device: str = "cpu"
     asr_fallback_to_mock: bool = True
 
+    captioning_provider: str = "mock"
+    captioning_model: str = "Salesforce/blip-image-captioning-base"
+    captioning_device: str = "cpu"
+    captioning_fallback_to_mock: bool = True
+    captioning_max_new_tokens: int = 64
+
     media_root: Path = Path("./data/media")
     storage_root: Path = Path("./data/raw")
     processed_root: Path = Path("./data/processed")
