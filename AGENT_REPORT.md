@@ -27,264 +27,184 @@ Current known branch:
 
 ```text
 phase-2-real-model-baseline
+```
 
-Latest known project state:
+Latest confirmed state:
 
-MVP source verification: DONE.
-Docker runtime verification: DONE.
-Object Detection provider: DONE.
-Current next phase: Phase 3 — Reranker Provider.
-Reranker changes exist in stash and require audit before implementation.
-Working tree after object detection phase was reported clean.
-Latest uploaded evidence confirms object detection commit db63f92, backend pytest 119 passed, frontend lint/build OK, Docker compose config OK, and reranker stash entries.
-DONE
-VietMIRA MVP
+- MVP source verification: DONE.
+- Docker runtime verification: DONE.
+- Object Detection provider: DONE.
+- Reranker provider: DONE.
+- Video audio extraction + ASR: DONE.
+- Background ingestion jobs: DONE.
+- Upload validation hardening: DONE.
+- Working tree: clean.
+- Latest commit: `cce9134 feat: harden upload validation and limits`.
+- All commits pushed to `origin/phase-2-real-model-baseline`.
 
-Completed and pushed earlier:
+## DONE
 
+### VietMIRA MVP
+
+Completed and pushed:
+
+```
 0d7b0e8 feat: complete VietMIRA multimedia retrieval MVP
+```
 
 Known verification at that stage:
 
-pytest: 62 passed, 4 warnings
-alembic upgrade head --sql: OK
-docker compose config --quiet: OK
-npm run lint: OK
-npm run build: OK
-npm audit --omit=dev: 0 vulnerabilities
-run_eval.py --help: OK
-batch_search.py --help: OK
-export_submission.py --help: OK
-pushed to origin/main
+- pytest: 62 passed, 4 warnings
+- alembic SQL: OK
+- docker compose config: OK
+- npm lint/build: OK
+- npm audit: 0 vulnerabilities
+- pushed to origin/main
 
-At that point Docker runtime verification was still pending because Docker daemon was unavailable.
-
-Docker runtime verification
+### Docker runtime verification
 
 Completed and pushed:
 
+```
 34abf5b fix: Docker runtime verification - CORS JSON format and alembic.ini in Dockerfile
+```
 
-Verified services:
+Verified services: postgres (healthy), qdrant (running), redis (healthy), minio (running), backend (healthy), frontend (running).
 
-Service    Status    Port
-postgres    healthy    5432
-qdrant    running    6333
-redis    healthy    6379
-minio    running    9000
-backend    healthy    8000
-frontend    running    3000
+Demo flow verified: upload → ingest → search → auto search → evaluation → export submission.
 
-Demo flow verified:
+Reports: `outputs/reports/docker_runtime_verification.md`, `outputs/metrics/docker_runtime_verification.json`.
 
-upload text file
-ingest
-search
-auto search
-evaluation
-export submission
-
-Runtime fixes:
-
-.env.example
-CORS list changed to JSON list format for pydantic-settings
-backend/Dockerfile
-added alembic.ini to Docker build context/COPY
-
-Reports:
-
-outputs/reports/docker_runtime_verification.md
-outputs/metrics/docker_runtime_verification.json
-Object Detection Provider
+### Object Detection Provider
 
 Completed and pushed:
 
+```
 db63f92 feat: add configurable object detection provider
+```
+
+Implemented: mock/yolo provider, factory, fallback, config, image/video processor integration, tests (18), smoke script, docs.
+
+### Reranker Provider
+
+Completed and pushed:
+
+```
+e624966 feat: add configurable reranker provider
+7cdd3ee feat: add reranker env config and optional dependency group
+```
 
 Implemented:
 
-mock/yolo object detection provider
-factory pattern
-fallback behavior
-config fields
-image processor integration
-video processor frame-level detection integration
-optional dependency group
-tests
-smoke script
-docs
+- NoOpReranker (default, pass-through)
+- MockReranker (deterministic term-overlap boosting)
+- CrossEncoderReranker (optional real provider)
+- Factory `get_reranker_model(settings)` with fallback
+- Search integration (optional, disabled by default via `RERANKER_PROVIDER=none`)
+- Config fields: provider, model, device, top_k, fallback_to_mock
+- Optional dependency group `backend[reranker]`
+- Tests: 15 tests covering all scenarios
+- Smoke script: `scripts/smoke_real_reranker.py`
+- Docs: README.md, KNOWN_LIMITATIONS.md, docs/architecture.md
+- `.env.example` updated with reranker vars
 
 Provider behavior:
 
-default mock: OK
-fallback to mock when dependency missing: OK
-clear error when fallback disabled: OK
-optional dependency group: OK
-no model download in tests: OK
-CHANGED FILES
+- default mock (none/noop): OK
+- fallback to mock when dependency missing: OK
+- clear error when fallback disabled: OK
+- optional dependency group: OK
+- no model download in tests: OK
+- search behavior unchanged when reranker disabled: OK
 
-Known Docker runtime files:
+### Additional features (post-reranker)
 
-.env.example
-backend/Dockerfile
-outputs/reports/docker_runtime_verification.md
-outputs/metrics/docker_runtime_verification.json
+```
+2773a0b feat: add video audio extraction and ASR ingestion
+61ec706 test: add unified real model smoke pack
+ee13ab8 feat: add demo dataset pack and loader
+a800469 feat: add benchmark ablation reporting
+f91e996 feat: add similar search
+af74ca8 feat: add video timeline navigation
+d83bb5c feat: add background ingestion jobs
+cce9134 feat: harden upload validation and limits
+```
 
-Known object detection files:
+## VERIFICATION RESULT
 
-backend/app/models/object_detection.py
-backend/app/core/config.py
-backend/app/ingestion/image_processor.py
-backend/app/ingestion/video_processor.py
-backend/pyproject.toml
-backend/tests/test_object_detection_provider.py
-scripts/smoke_real_object_detection.py
-README.md
-KNOWN_LIMITATIONS.md
-docs/architecture.md
+Latest verification (current session):
 
-Reranker files:
-
-UNKNOWN until stash audit is performed.
-
-Known reranker stash entries:
-
-stash@{0}: wip: reranker implementation
-stash@{1}: wip: reranker provider config
-COMMANDS RUN
-
-Known commands from MVP verification:
-
-pytest
-alembic upgrade head --sql
-docker compose config --quiet
-npm run lint
-npm run build
-npm audit --omit=dev
-python scripts/run_eval.py --help
-python scripts/batch_search.py --help
-python scripts/export_submission.py --help
-
-Known commands from Docker runtime verification:
-
-docker info
-docker compose up --build
-pytest
-npm run lint
-npm run build
-docker compose config --quiet
-
-Known commands from object detection verification:
-
-cd backend && python -m pytest -q
-alembic upgrade head --sql
-docker compose config --quiet
-cd frontend && npm run lint
-cd frontend && npm run build
-python scripts/smoke_real_object_detection.py
-VERIFICATION RESULT
-
-Latest known object detection verification:
-
-backend pytest: 119 passed
+```
+backend pytest: 134 passed, 4 warnings
 frontend lint: clean
 frontend build: Turbopack compiled
 docker compose config --quiet: exit 0
-smoke_real_object_detection.py: clean exit
-
-Object detection smoke result:
-
-Real object detection smoke requires Python 3.11+ (current: 3.10.6)
-Expected behavior: clean exit with clear message
-
-Docker runtime verification result:
-
-pytest: 101 passed
-npm run lint: OK
-npm run build: OK
-docker compose config --quiet: OK
-docker compose up --build: OK
-
-MVP verification result:
-
-pytest: 62 passed, 4 warnings
 alembic SQL: OK
-docker compose config: OK
-npm lint/build: OK
-npm audit: 0 vulnerabilities
-COMMIT
+smoke_real_reranker.py: clean exit (Python 3.10 < 3.11 requirement, expected)
+```
 
-Known commits:
+## COMMITS
 
-Commit    Message    Branch / Notes
-0d7b0e8    feat: complete VietMIRA multimedia retrieval MVP    pushed to origin/main
-34abf5b    fix: Docker runtime verification - CORS JSON format and alembic.ini in Dockerfile    pushed to origin/phase-2-real-model-baseline
-db63f92    feat: add configurable object detection provider    pushed to origin/phase-2-real-model-baseline
+All commits on `phase-2-real-model-baseline`:
 
-Current latest commit should be verified locally:
+```
+cce9134 feat: harden upload validation and limits
+d83bb5c feat: add background ingestion jobs
+af74ca8 feat: add video timeline navigation
+f91e996 feat: add similar search
+a800469 feat: add benchmark ablation reporting
+ee13ab8 feat: add demo dataset pack and loader
+61ec706 test: add unified real model smoke pack
+2773a0b feat: add video audio extraction and ASR ingestion
+7cdd3ee feat: add reranker env config and optional dependency group
+e624966 feat: add configurable reranker provider
+db63f92 feat: add configurable object detection provider
+34abf5b fix: Docker runtime verification - CORS JSON format and alembic.ini in Dockerfile
+eb25e05 feat: add configurable captioning provider
+8f6bfa1 feat: add configurable ASR provider
+ae6f276 fix: resolve FutureWarning for renamed embedding dimension method
+a50b5bc test: add real embedding smoke check
+a3d2143 feat: add configurable embedding providers
+be02f08 feat: add configurable OCR provider
+0d7b0e8 feat: complete VietMIRA multimedia retrieval MVP
+```
 
-git log -1 --oneline
-git status
-REMAINING ISSUES
-Reranker provider not yet completed.
-Stashed work exists:
-stash@{0}: wip: reranker implementation
-stash@{1}: wip: reranker provider config
-Real YOLO runtime not tested.
-Reason: local Python version was 3.10.6.
-Real object detection smoke requires Python 3.11+.
-Need Python 3.11+ and backend[object-detection].
-Qdrant version mismatch warning.
-Client: 1.18.0
-Server: 1.12.4
-Status: non-blocking warning.
-Future action: align server image with client version.
-Eval sample recall issue.
-Docker demo eval pipeline ran.
-Recall was 0 because eval.sample.json ground truth referenced video_00012, which was not ingested.
-Future action: ingest matching video sample or update eval sample.
-Production hardening remains.
-Not current phase.
-RISKS
-Reranker stash may contain mixed or outdated changes.
-Applying stash blindly could undo or conflict with object detection provider work.
-Enabling reranker by default could silently change search behavior.
-Cross-encoder dependency may be heavy; must remain optional.
-Search result schema changes may break frontend/API clients.
-Real reranker runtime may require Python/dependency/model availability not present locally.
-Qdrant version warning may become an issue later.
-Evaluation metrics can be misleading if sample ground truth is not ingested.
-NEXT SMALL STEP
+All pushed to `origin/phase-2-real-model-baseline`.
 
-Implement Phase 3 — Reranker Provider.
+## REMAINING ISSUES
 
-Smallest safe sequence:
+- Real model runtime not tested (Python 3.10.6 < 3.11 requirement).
+  - Needs Python 3.11+ and optional dependency groups.
+- Qdrant version mismatch warning: client 1.18.0 vs server 1.12.4.
+  - Non-blocking; future hardening should align versions.
+- Eval sample recall issue: recall=0 because ground truth asset not ingested.
+  - Future action: ingest matching video sample or update eval sample.
+- Production hardening: not current phase.
 
-Inspect repo and stash.
-Apply only reranker-related changes.
-Add reranker config with safe defaults.
-Implement mock and cross-encoder provider/factory.
-Integrate optional reranking after vector search.
-Preserve search behavior when reranker disabled.
-Add tests.
-Add non-strict/strict smoke script.
-Update docs.
-Run verification.
-Commit and push if pass.
+## STASH
 
-Expected commit message:
+```
+stash@{0}: wip: video audio extraction config (out of reranker scope)
+```
 
-feat: add configurable reranker provider
-BLOCKER
+## RISKS
+
+- Real model runtime may require Python/dependency/model availability not present locally.
+- Qdrant version warning may become an issue later.
+- Evaluation metrics can be misleading if sample ground truth is not ingested.
+
+## NEXT SMALL STEP
+
+Phase 3 — Reranker Provider is DONE. All verification passed.
+
+Possible next phases:
+
+1. Real model runtime smoke tests (needs Python 3.11+).
+2. Qdrant version alignment.
+3. Eval sample alignment.
+4. Production hardening.
+5. Frontend UI polish.
+
+## BLOCKER
 
 Current blocker: NONE.
-
-Potential blocker conditions:
-
-stash conflict cannot be resolved safely
-reranker expected output contract conflicts with current search schema
-optional dependency strategy unclear
-backend tests fail from unrelated breakage
-environment missing required baseline tools
-
-If any blocker occurs, stop and record exact evidence before continuing.

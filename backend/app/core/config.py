@@ -65,6 +65,13 @@ class Settings(BaseSettings):
     allowed_audio_extensions: str = ".wav,.mp3,.m4a,.flac,.ogg"
     allowed_text_extensions: str = ".txt,.json,.csv,.md,.pdf,.docx"
 
+    storage_backend: str = "local"
+    minio_endpoint: str = "http://minio:9000"
+    minio_access_key: str = "minioadmin"
+    minio_secret_key: str = "minioadmin"
+    minio_bucket: str = "vietmira-media"
+    minio_secure: bool = False
+
     media_root: Path = Path("./data/media")
     storage_root: Path = Path("./data/raw")
     processed_root: Path = Path("./data/processed")
