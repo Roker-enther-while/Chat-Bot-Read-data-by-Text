@@ -9,6 +9,7 @@ from app.db.models import Asset
 from app.db.qdrant import ensure_collection, upsert_point
 from app.models.captioning import CaptioningModel, get_captioning_model
 from app.models.embedding import ImageEmbeddingModel, get_image_embedding_model
+from app.models.object_detection import ObjectDetectionModel, get_object_detection_model
 from app.models.ocr import OCRModel, get_ocr_model
 from app.schemas.asset import SegmentCreate
 from app.schemas.evidence import EvidenceItemCreate
@@ -24,12 +25,14 @@ class ImageProcessor:
         *,
         ocr_model: OCRModel | None = None,
         captioning_model: CaptioningModel | None = None,
+        object_detection_model: ObjectDetectionModel | None = None,
         embedding_model: ImageEmbeddingModel | None = None,
     ) -> None:
         self.db = db
         self.settings = settings
         self.ocr_model = ocr_model or get_ocr_model(settings)
         self.captioning_model = captioning_model or get_captioning_model(settings)
+        self.object_detection_model = object_detection_model or get_object_detection_model(settings)
         self.embedding_model = embedding_model or get_image_embedding_model(settings)
         self.storage = LocalStorage(settings.storage_root)
 
@@ -70,11 +73,15 @@ class ImageProcessor:
         caption_result = (
             self.captioning_model.generate_caption(str(image_path)) if request.run_captioning else None
         )
+        detection_result = (
+            self.object_detection_model.detect(str(image_path)) if request.run_object_detection else None
+        )
 
         segment_id = f"{asset.asset_id}_image_0"
         existing_segment = crud.get_segment(self.db, segment_id)
         segments_created = 0
         if existing_segment is None:
+            detected_objects = [obj.label for obj in detection_result.objects] if detection_result else []
             segment = crud.create_segment(
                 self.db,
                 SegmentCreate(
@@ -86,7 +93,7 @@ class ImageProcessor:
                     representative_frame_path=asset.media_path,
                     caption_en=caption_result.caption if caption_result else None,
                     ocr_text=ocr_result.text if ocr_result else None,
-                    objects=[],
+                    objects=detected_objects,
                     audio_events=[],
                     metadata={"ingestion_type": "image_mvp"},
                 ),

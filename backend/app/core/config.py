@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     captioning_fallback_to_mock: bool = True
     captioning_max_new_tokens: int = 64
 
+    object_detection_provider: str = "mock"
+    object_detection_model: str = "yolov8n.pt"
+    object_detection_device: str = "cpu"
+    object_detection_confidence_threshold: float = 0.25
+    object_detection_fallback_to_mock: bool = True
+
     media_root: Path = Path("./data/media")
     storage_root: Path = Path("./data/raw")
     processed_root: Path = Path("./data/processed")

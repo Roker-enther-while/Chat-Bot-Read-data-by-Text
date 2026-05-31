@@ -13,11 +13,16 @@
 - Real captioning first run can be slow because model weights may download (~990MB for `Salesforce/blip-image-captioning-base`).
 - Real captioning smoke requires Python 3.11+ and `backend[captioning]`; the current Windows local shell used during development had Python 3.10.6, which blocks editable optional install by package metadata.
 - Vietnamese captions may require a different model or translation step; default BLIP generates English captions.
+- Object detection defaults to deterministic mock behavior. YOLO is optional and not installed in the default dependency set.
+- `OBJECT_DETECTION_DEVICE=cuda` requires a compatible PyTorch/CUDA runtime installed outside the default MVP setup.
+- Real object detection first run can be slow because YOLO model weights may download (~6MB for `yolov8n.pt`).
+- Real object detection smoke requires Python 3.11+ and `backend[object-detection]`; the current Windows local shell used during development had Python 3.10.6, which blocks editable optional install by package metadata.
+- Mock object detection only recognizes objects from filename tokens; real images without descriptive filenames will get empty objects.
 - Image/text embeddings default to deterministic mock behavior. sentence-transformers providers are optional and not installed in the default dependency set.
 - Real embedding first run can be slow because model weights may download.
 - Real embedding smoke requires Python 3.11+ and `backend[embeddings]`; the current Windows local shell used during development had Python 3.10.6, which blocks editable optional install by package metadata.
 - Switching embedding providers can change vector dimensions; use a new Qdrant collection name or recreate the old collection if dimensions differ.
-- Object detection and reranking remain deterministic mock or placeholder implementations.
+- Reranking remains a deterministic mock or placeholder implementation.
 - Qdrant indexing and search degrade safely when Qdrant is unavailable.
 - Video ingestion extracts fixed-interval keyframes rather than scene boundaries.
 - Temporal reasoning is rule-based MVP logic.

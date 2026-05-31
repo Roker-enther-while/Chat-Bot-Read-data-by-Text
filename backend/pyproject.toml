@@ -39,6 +39,9 @@ captioning = [
   "transformers>=4.35.0",
   "torch>=2.0.0"
 ]
+object-detection = [
+  "ultralytics>=8.0.0"
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

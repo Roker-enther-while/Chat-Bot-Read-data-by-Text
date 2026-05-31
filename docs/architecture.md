@@ -101,7 +101,7 @@ Speed modes:
 
 ## Model Replacement Points
 
-Current default implementations are deterministic mocks, except OCR now has an optional PaddleOCR provider, ASR has an optional Whisper provider, and captioning has an optional Transformers VLM provider:
+Current default implementations are deterministic mocks, except OCR now has an optional PaddleOCR provider, ASR has an optional Whisper provider, captioning has an optional Transformers VLM provider, and object detection has an optional YOLO provider:
 
 - OCR: `backend/app/models/ocr.py`
   - `MockOCRModel`: default deterministic fallback.
@@ -115,14 +115,18 @@ Current default implementations are deterministic mocks, except OCR now has an o
   - `MockCaptioningModel`: default deterministic fallback.
   - `TransformersCaptioningModel`: optional real captioning provider selected with `CAPTIONING_PROVIDER=transformers_vlm`.
   - `get_captioning_model(settings)`: provider factory with fallback and configuration validation.
+- Object detection: `backend/app/models/object_detection.py`
+  - `MockObjectDetectionModel`: default deterministic fallback (filename-based label extraction).
+  - `YOLOObjectDetectionModel`: optional real object detection provider selected with `OBJECT_DETECTION_PROVIDER=yolo`.
+  - `get_object_detection_model(settings)`: provider factory with fallback and configuration validation.
 - Image/text embeddings: `backend/app/models/embedding.py`
   - `MockImageEmbeddingModel` and `MockTextEmbeddingModel`: default deterministic providers.
   - `SentenceTransformerImageEmbeddingModel`: optional CLIP-compatible image/text provider.
   - `SentenceTransformerTextEmbeddingModel`: optional text embedding provider.
   - `get_image_embedding_model(settings)` and `get_text_embedding_model(settings)`: provider factories with fallback and configuration validation.
-- Object detection and reranking: interface placeholders
+- Reranking: interface placeholder
 
-Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts. PaddleOCR, Whisper, and Transformers VLM can already be enabled via optional dependency installation and environment variables.
+Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts. PaddleOCR, Whisper, Transformers VLM, and YOLO can already be enabled via optional dependency installation and environment variables.
 
 ## OCR Provider Configuration
 
@@ -158,6 +162,18 @@ CAPTIONING_MAX_NEW_TOKENS=64
 ```
 
 Image and video processors resolve captioning through `get_captioning_model(settings)`. This keeps default tests and local development on mock captioning while allowing a real Transformers VLM provider in configured environments.
+
+## Object Detection Provider Configuration
+
+```text
+OBJECT_DETECTION_PROVIDER=mock|yolo
+OBJECT_DETECTION_MODEL=yolov8n.pt
+OBJECT_DETECTION_DEVICE=cpu
+OBJECT_DETECTION_CONFIDENCE_THRESHOLD=0.25
+OBJECT_DETECTION_FALLBACK_TO_MOCK=true
+```
+
+Image and video processors resolve object detection through `get_object_detection_model(settings)`. This keeps default tests and local development on mock object detection while allowing a real YOLO provider in configured environments. Detected objects are stored in `Segment.objects` and used by `ObjectRetriever` during search.
 
 ## Embedding Provider Configuration
 
