@@ -1,89 +1,202 @@
-# NEXT_STEP.md — VietMIRA Next Execution Context
+# NEXT_STEP.md — What the agent must do next
 
 ## PROJECT GOAL SNAPSHOT
 
-VietMIRA is a multimedia retrieval MVP. Its final goal is to provide a working, Dockerized system where users can upload media/documents, ingest content into evidence segments, index/search it, run auto-search, evaluate retrieval, and export results.
+VietMIRA must become an evidence-based multimedia retrieval assistant.
 
-The project must remain runnable with default mock providers while supporting optional real AI providers. Each real-model integration must be added safely through a provider/fallback pattern.
+The product is successful only if it can do this:
 
-## Current state
+```text
+User asks a natural language query
+→ system searches image/video/audio/text
+→ system returns ranked results
+→ each result contains concrete evidence from the data
+```
 
-Latest confirmed state:
+The system should not merely answer like a chatbot. It must retrieve actual multimedia evidence.
 
-- Docker runtime verification: DONE.
-- Object Detection provider: DONE.
-- Reranker provider: DONE.
-- Video audio extraction + ASR: DONE.
-- Background ingestion jobs: DONE.
-- Upload validation hardening: DONE.
-- Branch: `phase-2-real-model-baseline`.
-- Latest commit: `cce9134 feat: harden upload validation and limits`.
-- All commits pushed to `origin/phase-2-real-model-baseline`.
-- Backend tests: 134 passed.
-- Frontend lint/build: OK.
-- Docker compose config: OK.
-- Working tree: clean.
+Example target query:
 
-## Completed phases
+```text
+Tìm đoạn video có người mặc áo đỏ đứng cạnh xe máy, sau đó có tiếng còi.
+```
 
-1. MVP source verification (`0d7b0e8`)
-2. Docker runtime verification (`34abf5b`)
-3. Real ASR Provider (`8f6bfa1`)
-4. Real Captioning Provider (`eb25e05`)
-5. Object Detection Provider (`db63f92`)
-6. Reranker Provider (`e624966`, `7cdd3ee`)
-7. Video audio extraction + ASR (`2773a0b`)
-8. Unified real model smoke pack (`61ec706`)
-9. Demo dataset pack and loader (`ee13ab8`)
-10. Benchmark ablation reporting (`a800469`)
-11. Similar search (`f91e996`)
-12. Video timeline navigation (`af74ca8`)
-13. Background ingestion jobs (`d83bb5c`)
-14. Upload validation hardening (`cce9134`)
+Expected useful output:
 
-## Possible next phases
+- asset_id
+- segment_id
+- timestamp_start
+- timestamp_end
+- preview frame
+- caption evidence
+- OCR evidence
+- transcript/audio evidence
+- object evidence
+- validation
+- explanation
 
-### Option A: Real model runtime smoke tests
+## CURRENT EXECUTION OBJECTIVE
 
-All provider smoke scripts require Python 3.11+ and optional dependencies. To verify real runtime:
+Phase 2.5 — Configurable Object Detection Provider is DONE.
 
-1. Install Python 3.11+.
-2. Install optional dependency groups: `pip install -e ".[embeddings,ocr,asr,captioning,object-detection,reranker]"`.
-3. Run each smoke script with `--strict`.
-4. Verify real model inference works end-to-end.
+The next meaningful improvement is to add reranker for better ranking after hybrid retrieval.
 
-### Option B: Qdrant version alignment
+Current problem:
 
-- Current: client 1.18.0 vs server 1.12.4.
-- Action: upgrade `qdrant/qdrant` image in docker-compose.yml to match client.
-- Risk: may require re-indexing existing data.
+- Hybrid retrieval combines multiple retrievers via RRF.
+- But there is no reranking step to refine the final order.
+- A reranker can improve ranking quality by considering query-document relevance.
 
-### Option C: Eval sample alignment
+## NEXT PHASE
 
-- Current: eval.sample.json references video_00012 which is not ingested.
-- Action: either ingest matching video sample or update eval sample to match demo asset.
-- Risk: changing eval sample may affect benchmark comparability.
+**Phase 2.6 — Configurable Reranker Provider**
 
-### Option D: Production hardening
+## WHY THIS PHASE EXISTS
 
-- Health check improvements.
-- Error handling refinements.
-- Logging/monitoring.
-- Rate limiting.
-- Security hardening.
+Reranking directly supports the core project goal:
 
-### Option E: Frontend UI polish
+**return better ranked results for natural language queries**
 
-- Search result display improvements.
-- Video/audio player integration.
-- Evidence inspection UI.
+It improves:
 
-## Recommendation
+- ranking quality after hybrid retrieval
+- relevance of top-k results
+- evidence quality shown to users
+- benchmark metrics (Recall@K, MRR)
 
-The most impactful next step is **Option A: Real model runtime smoke tests** to validate that the optional real providers actually work end-to-end. This requires Python 3.11+ environment setup.
+## IMPLEMENTATION TARGET
 
-If Python 3.11+ is not available, **Option C: Eval sample alignment** is low-risk and improves demo quality.
+Add:
 
-## BLOCKER
+```text
+RERANKER_PROVIDER=none|mock|cross_encoder
+```
 
-Current blocker: NONE.
+Default must remain:
+
+```text
+RERANKER_PROVIDER=none
+```
+
+Do not make cross_encoder mandatory.
+
+## REQUIRED CODE OUTCOME
+
+After this phase:
+
+- `backend/app/models/reranker.py` exists.
+- It defines:
+  - RerankerResult
+  - RerankerModel
+  - NoOpReranker
+  - MockReranker
+  - CrossEncoderReranker
+  - get_reranker_model(settings)
+- Search pipeline optionally applies reranking.
+- Tests prove fallback behavior.
+- Smoke script exists.
+
+## VERIFICATION REQUIRED
+
+Run:
+
+```bash
+pytest
+alembic upgrade head --sql
+docker compose config --quiet
+npm run lint
+npm run build
+npm audit --omit=dev
+python scripts/smoke_real_reranker.py --help
+```
+
+## DONE CONDITION
+
+Only report DONE if:
+
+- all required verification passes
+- reranker default no-op works
+- cross_encoder missing dependency fallback works
+- search pipeline can apply reranking
+- docs are updated
+- commit is created
+
+Expected commit:
+
+```bash
+git commit -m "feat: add configurable reranker provider"
+```
+
+## BLOCKER CONDITION
+
+Do not block just because sentence-transformers is not installed.
+
+Acceptable non-blocking cases:
+
+- Docker daemon unavailable
+- Python < 3.11 for real smoke
+- sentence-transformers not installed
+- CrossEncoder model cannot download
+
+These are only blockers for real runtime smoke, not for Phase 2.6 implementation.
+
+## AFTER THIS PHASE
+
+Do not stop permanently after Phase 2.5.
+
+After Phase 2.6 is DONE, continue to the next phase in this order unless the user instructs otherwise:
+
+1. Phase 2.7 — Video Audio Extraction + ASR
+2. Phase 2.8 — Real Model Runtime Smoke Pack
+3. Phase 2.9 — Demo Dataset Pack
+4. Phase 2.10 — Benchmark + Ablation Report
+5. Phase 2.11 — Similar Search
+6. Phase 2.12 — Timeline Navigation + Before/After Search
+7. Phase 2.13 — Background Ingestion Jobs
+8. Phase 2.14 — Upload Security + Limits
+9. Phase 2.15 — Production Storage Mode with MinIO
+10. Final Phase — Project Completion Audit
+
+Each phase must:
+
+- stay scoped
+- preserve mock/default/fallback behavior
+- add tests
+- update docs if behavior changes
+- run verification
+- update AGENT_REPORT.md
+- update PHASE_LOG.md
+- commit after verification passes
+
+The agent may stop only when:
+
+- the current phase is DONE and the user requested stop
+- a real BLOCKER is documented
+- the Final Phase is complete
+
+## FINAL PROJECT DONE CONDITION
+
+The project is DONE only when all required phases through the Final Phase are complete.
+
+Final completion requires:
+
+```text
+pytest passes
+alembic upgrade head --sql passes
+docker compose config --quiet passes
+frontend lint/build passes
+npm audit has no critical issue
+all CLI scripts have --help working
+upload → ingest → search flow documented
+auto search flow documented
+evaluation flow documented
+benchmark/ablation report generated or sample generation verified
+docs are updated
+KNOWN_LIMITATIONS.md is honest
+AGENT_REPORT.md is final
+PHASE_LOG.md is final
+working tree is clean
+final commit exists
+```
+
+If Docker daemon is unavailable, Docker runtime verification may remain documented as BLOCKED, but the agent must not falsely claim runtime pass.

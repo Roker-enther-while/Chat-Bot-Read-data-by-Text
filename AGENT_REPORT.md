@@ -1,210 +1,439 @@
-# AGENT_REPORT.md — VietMIRA Current Agent Report
+# AGENT_REPORT.md — VietMIRA Current Status Report
 
 ## PROJECT GOAL SUMMARY
 
-VietMIRA is a multimedia retrieval MVP intended to provide a working upload → ingest → search → auto-search → evaluation → export pipeline.
+VietMIRA is a Vietnamese Multimedia Intelligent Retrieval Assistant.
 
-The final product goal is a Dockerized, reproducible multimedia retrieval platform with optional real AI providers. The system must work by default with mock/fallback providers and allow real providers to be enabled safely through configuration.
+Its purpose is to solve an AI Challenge-style multimedia search problem:
 
-Core success means:
+```text
+Analyze and retrieve deep information from large multimedia data including images, video, audio, and text.
+```
 
-- backend and frontend run
-- Docker services start
-- user can upload and ingest content
-- search and auto-search work
-- evaluation/export commands work
-- tests/lint/build/config verification pass
-- provider integrations remain optional and safe
-- all phase changes are tested, documented, committed, and pushed
+The final product should support:
 
-Current accepted goal: continue improving retrieval/model provider capability without breaking the verified MVP.
+- interactive search through a frontend UI
+- automatic challenge-style API search
+- upload and ingestion for image/video/audio/text
+- natural language Vietnamese/English query planning
+- hybrid retrieval
+- evidence-backed results
+- evaluation and benchmarking
+
+The project is considered successful when users/evaluators can run:
+
+```text
+upload/load dataset
+→ ingest multimedia
+→ search by natural language
+→ inspect evidence
+→ call auto search
+→ run evaluation
+```
+
+Current phase direction:
+
+- MVP is complete.
+- Phase 2 is adding configurable real-model providers while keeping deterministic mock defaults.
 
 ## CURRENT STATE
 
-Current project: VietMIRA.
+Expected repo:
 
-Current known branch:
+```text
+Roker-enther-while/Chat-Bot-Read-data-by-Text
+```
+
+Expected current branch:
 
 ```text
 phase-2-real-model-baseline
 ```
 
-Latest confirmed state:
+MVP completed and pushed to main.
 
-- MVP source verification: DONE.
-- Docker runtime verification: DONE.
-- Object Detection provider: DONE.
-- Reranker provider: DONE.
-- Video audio extraction + ASR: DONE.
-- Background ingestion jobs: DONE.
-- Upload validation hardening: DONE.
-- Working tree: clean.
-- Latest commit: `cce9134 feat: harden upload validation and limits`.
-- All commits pushed to `origin/phase-2-real-model-baseline`.
+Current latest known completed provider phase:
+
+Phase 2.5 — Configurable Object Detection Provider
+
+Next planned phase:
+
+Phase 2.6 — Configurable Reranker Provider
+
+Known environment limitations:
+
+- Docker daemon unavailable.
+- Python 3.10.6 reported locally, while real model smoke needs Python 3.11+.
 
 ## DONE
 
-### VietMIRA MVP
+### MVP
 
-Completed and pushed:
+Completed:
 
-```
+- FastAPI backend
+- Next.js frontend
+- Docker Compose scaffold
+- PostgreSQL schema
+- Alembic migration
+- CRUD
+- asset upload
+- local storage
+- image ingestion
+- video ingestion
+- audio ingestion
+- text ingestion
+- query planner
+- hybrid retrieval
+- evidence validation
+- answer composer
+- frontend search UI
+- auto challenge API
+- evaluation scripts
+- final documentation polish
+
+MVP commit:
+
+```text
 0d7b0e8 feat: complete VietMIRA multimedia retrieval MVP
 ```
 
-Known verification at that stage:
+### Phase 2.1 — OCR Provider
 
-- pytest: 62 passed, 4 warnings
-- alembic SQL: OK
-- docker compose config: OK
-- npm lint/build: OK
-- npm audit: 0 vulnerabilities
-- pushed to origin/main
+Completed:
 
-### Docker runtime verification
+- OCR_PROVIDER=mock|paddleocr
+- OCR_LANGUAGE=vi
+- OCR_USE_GPU=false
+- OCR_FALLBACK_TO_MOCK=true
+- optional backend[ocr]
+- image/video processors use OCR factory
+- fallback behavior tested
 
-Completed and pushed:
+Commit:
 
+```text
+be02f08 feat: add configurable OCR provider
 ```
-34abf5b fix: Docker runtime verification - CORS JSON format and alembic.ini in Dockerfile
+
+### Phase 2.2 — Embedding Providers
+
+Completed:
+
+- IMAGE_EMBEDDING_PROVIDER=mock|clip
+- TEXT_EMBEDDING_PROVIDER=mock|sentence_transformers
+- IMAGE_EMBEDDING_MODEL
+- TEXT_EMBEDDING_MODEL
+- EMBEDDING_DEVICE
+- EMBEDDING_FALLBACK_TO_MOCK
+- optional backend[embeddings]
+- image/text embedding factories
+- processors and ImageTextRetriever wired to factories
+
+Commit:
+
+```text
+a3d2143 feat: add configurable embedding providers
 ```
 
-Verified services: postgres (healthy), qdrant (running), redis (healthy), minio (running), backend (healthy), frontend (running).
+### Phase 2.2b — Real Embedding Smoke Check
 
-Demo flow verified: upload → ingest → search → auto search → evaluation → export submission.
+Completed:
 
-Reports: `outputs/reports/docker_runtime_verification.md`, `outputs/metrics/docker_runtime_verification.json`.
+- smoke script logic added/verified
+- Python version guard works
+- script exits clearly on Python 3.10.6
 
-### Object Detection Provider
+Blocked:
 
-Completed and pushed:
+- actual real embedding runtime not run because Python 3.11+ required
 
+Commit:
+
+```text
+UNKNOWN
 ```
+
+### Phase 2.3 — ASR Provider
+
+Completed:
+
+- ASR_PROVIDER=mock|whisper
+- ASR_MODEL=base
+- ASR_LANGUAGE=vi
+- ASR_DEVICE=cpu
+- ASR_FALLBACK_TO_MOCK=true
+- WhisperASRModel
+- get_asr_model()
+- AudioProcessor uses ASR factory
+- optional backend[asr]
+- scripts/smoke_real_asr.py
+
+Commit:
+
+```text
+8f6bfa1
+```
+
+### Phase 2.4 — Captioning/VLM Provider
+
+Completed:
+
+- configurable captioning/VLM provider
+- default mock behavior preserved
+- smoke script guard works on Python 3.10.6
+- documentation updated
+
+Commit:
+
+```text
+eb25e05
+```
+
+### Phase 2.5 — Object Detection Provider
+
+Completed:
+
+- OBJECT_DETECTION_PROVIDER=mock|yolo
+- OBJECT_DETECTION_MODEL=yolov8n.pt
+- OBJECT_DETECTION_DEVICE=cpu
+- OBJECT_DETECTION_CONFIDENCE_THRESHOLD=0.25
+- OBJECT_DETECTION_FALLBACK_TO_MOCK=true
+- MockObjectDetectionModel (filename-based label extraction)
+- YOLOObjectDetectionModel (optional real provider)
+- get_object_detection_model() factory
+- ImageProcessor uses object detection factory
+- VideoProcessor uses object detection factory
+- optional backend[object-detection]
+- scripts/smoke_real_object_detection.py
+- 18 tests covering all scenarios
+
+Verification:
+
+- pytest: 134 passed, 3 warnings
+- Alembic OK
+- docker compose config OK
+- frontend lint/build OK
+- smoke script --help OK
+
+Commit:
+
+```text
 db63f92 feat: add configurable object detection provider
 ```
 
-Implemented: mock/yolo provider, factory, fallback, config, image/video processor integration, tests (18), smoke script, docs.
+## CHANGED FILES
 
-### Reranker Provider
+Known changed files include:
 
-Completed and pushed:
+```text
+README.md
+NOTICE.md
+KNOWN_LIMITATIONS.md
+DEMO_GUIDE.md
+FINAL_AUDIT.md
+.gitignore
+.env.example
+docker-compose.yml
 
+docs/architecture.md
+docs/api.md
+docs/data_schema.md
+docs/evaluation.md
+
+backend/app/core/config.py
+backend/app/main.py
+
+backend/app/api/routes_assets.py
+backend/app/api/routes_ingestion.py
+backend/app/api/routes_search.py
+backend/app/api/routes_auto.py
+backend/app/api/routes_health.py
+
+backend/app/db/models.py
+backend/app/db/postgres.py
+backend/app/db/crud.py
+backend/app/db/qdrant.py
+backend/app/db/migrations/versions/0001_initial_schema.py
+
+backend/app/ingestion/image_processor.py
+backend/app/ingestion/video_processor.py
+backend/app/ingestion/audio_processor.py
+backend/app/ingestion/text_processor.py
+
+backend/app/models/ocr.py
+backend/app/models/embedding.py
+backend/app/models/asr.py
+backend/app/models/captioning.py
+backend/app/models/object_detection.py UNKNOWN / NOT_YET
+backend/app/models/reranker.py UNKNOWN / NOT_YET
+
+backend/app/search/query_planner.py
+backend/app/search/retrievers.py
+backend/app/search/fusion.py
+backend/app/search/temporal.py
+backend/app/search/validator.py
+backend/app/search/composer.py
+
+backend/app/schemas/asset.py
+backend/app/schemas/evidence.py
+backend/app/schemas/search.py
+backend/app/schemas/ingestion.py
+
+frontend/src/components/*
+frontend/src/lib/api.ts
+frontend/src/types/api.ts
+
+scripts/run_eval.py
+scripts/batch_search.py
+scripts/export_submission.py
+scripts/smoke_real_embeddings.py
+scripts/smoke_real_asr.py
+scripts/smoke_real_captioning.py
+scripts/smoke_real_object_detection.py NOT_YET
+
+data/eval.sample.json
+data/media/.gitkeep
+data/raw/.gitkeep
+data/processed/.gitkeep
 ```
-e624966 feat: add configurable reranker provider
-7cdd3ee feat: add reranker env config and optional dependency group
-```
 
-Implemented:
+Exact current file list must be inspected before work.
 
-- NoOpReranker (default, pass-through)
-- MockReranker (deterministic term-overlap boosting)
-- CrossEncoderReranker (optional real provider)
-- Factory `get_reranker_model(settings)` with fallback
-- Search integration (optional, disabled by default via `RERANKER_PROVIDER=none`)
-- Config fields: provider, model, device, top_k, fallback_to_mock
-- Optional dependency group `backend[reranker]`
-- Tests: 15 tests covering all scenarios
-- Smoke script: `scripts/smoke_real_reranker.py`
-- Docs: README.md, KNOWN_LIMITATIONS.md, docs/architecture.md
-- `.env.example` updated with reranker vars
+## COMMANDS RUN
 
-Provider behavior:
+Known commands previously run:
 
-- default mock (none/noop): OK
-- fallback to mock when dependency missing: OK
-- clear error when fallback disabled: OK
-- optional dependency group: OK
-- no model download in tests: OK
-- search behavior unchanged when reranker disabled: OK
-
-### Additional features (post-reranker)
-
-```
-2773a0b feat: add video audio extraction and ASR ingestion
-61ec706 test: add unified real model smoke pack
-ee13ab8 feat: add demo dataset pack and loader
-a800469 feat: add benchmark ablation reporting
-f91e996 feat: add similar search
-af74ca8 feat: add video timeline navigation
-d83bb5c feat: add background ingestion jobs
-cce9134 feat: harden upload validation and limits
+```bash
+pytest
+alembic upgrade head --sql
+docker compose config --quiet
+docker info --format '{{.ServerVersion}}'
+npm run lint
+npm run build
+npm audit --omit=dev
+python scripts/run_eval.py --help
+python scripts/batch_search.py --help
+python scripts/export_submission.py --help
+python scripts/smoke_real_embeddings.py
+python scripts/smoke_real_asr.py
+python scripts/smoke_real_captioning.py
 ```
 
 ## VERIFICATION RESULT
 
-Latest verification (current session):
+Known verification results:
 
+```text
+MVP:
+- pytest: 62 passed, 4 warnings
+- Alembic SQL generated successfully
+- docker compose config OK
+- frontend lint/build OK
+- npm audit: 0 vulnerabilities
+- run_eval.py/batch_search.py/export_submission.py --help OK
+
+Phase 2.1 OCR:
+- pytest: 68 passed, 4 warnings
+
+Phase 2.2 Embeddings:
+- pytest: 79 passed, 4 warnings
+
+Phase 2.2b Embedding smoke:
+- pytest: 79 passed, 4 warnings
+- smoke script exits cleanly on Python 3.10.6
+- backend[embeddings] install blocked by Python 3.10.6
+
+Phase 2.3 ASR:
+- pytest: 90 passed, 4 warnings
+- Alembic OK
+- docker compose config OK
+- frontend lint/build OK
+- smoke script guard OK
+
+Phase 2.4 Captioning:
+- user reported all tests pass
+- frontend lint OK
+- frontend build OK
+- smoke script guard OK
+- exact pytest count UNKNOWN
 ```
-backend pytest: 134 passed, 4 warnings
-frontend lint: clean
-frontend build: Turbopack compiled
-docker compose config --quiet: exit 0
-alembic SQL: OK
-smoke_real_reranker.py: clean exit (Python 3.10 < 3.11 requirement, expected)
+
+Docker runtime:
+
+```text
+docker compose up --build has not been verified.
+Docker daemon unavailable due dockerDesktopLinuxEngine pipe unavailable.
 ```
 
-## COMMITS
+## COMMIT
 
-All commits on `phase-2-real-model-baseline`:
+Known commits:
 
-```
-cce9134 feat: harden upload validation and limits
-d83bb5c feat: add background ingestion jobs
-af74ca8 feat: add video timeline navigation
-f91e996 feat: add similar search
-a800469 feat: add benchmark ablation reporting
-ee13ab8 feat: add demo dataset pack and loader
-61ec706 test: add unified real model smoke pack
-2773a0b feat: add video audio extraction and ASR ingestion
-7cdd3ee feat: add reranker env config and optional dependency group
-e624966 feat: add configurable reranker provider
-db63f92 feat: add configurable object detection provider
-34abf5b fix: Docker runtime verification - CORS JSON format and alembic.ini in Dockerfile
-eb25e05 feat: add configurable captioning provider
-8f6bfa1 feat: add configurable ASR provider
-ae6f276 fix: resolve FutureWarning for renamed embedding dimension method
-a50b5bc test: add real embedding smoke check
-a3d2143 feat: add configurable embedding providers
-be02f08 feat: add configurable OCR provider
+```text
 0d7b0e8 feat: complete VietMIRA multimedia retrieval MVP
+be02f08 feat: add configurable OCR provider
+a3d2143 feat: add configurable embedding providers
+8f6bfa1 Phase 2.3 ASR provider commit
+eb25e05 Phase 2.4 captioning provider commit
 ```
 
-All pushed to `origin/phase-2-real-model-baseline`.
+Unknown:
+
+- Exact message for 8f6bfa1
+- Exact message for eb25e05
+- Whether phase-2-real-model-baseline has been pushed
 
 ## REMAINING ISSUES
 
-- Real model runtime not tested (Python 3.10.6 < 3.11 requirement).
-  - Needs Python 3.11+ and optional dependency groups.
-- Qdrant version mismatch warning: client 1.18.0 vs server 1.12.4.
-  - Non-blocking; future hardening should align versions.
-- Eval sample recall issue: recall=0 because ground truth asset not ingested.
-  - Future action: ingest matching video sample or update eval sample.
-- Production hardening: not current phase.
+Project-level remaining issues:
 
-## STASH
-
-```
-stash@{0}: wip: video audio extraction config (out of reranker scope)
-```
+- Docker runtime verification pending.
+- Real OCR runtime smoke test pending.
+- Real embedding runtime smoke test pending.
+- Real ASR runtime smoke test pending.
+- Real captioning/VLM runtime smoke test pending.
+- Real object detection runtime smoke test pending.
+- Reranker provider not implemented yet.
+- Video audio extraction + ASR not implemented yet.
+- Demo dataset pack not implemented yet.
+- Benchmark ablation report not implemented yet.
+- Similar search not implemented yet.
+- Timeline navigation not implemented yet.
+- Background ingestion jobs not implemented yet.
+- Upload hardening not implemented yet.
+- MinIO production storage mode not implemented yet.
 
 ## RISKS
 
-- Real model runtime may require Python/dependency/model availability not present locally.
-- Qdrant version warning may become an issue later.
-- Evaluation metrics can be misleading if sample ground truth is not ingested.
+- Docker daemon unavailable blocks end-to-end runtime verification.
+- Python 3.10.6 blocks real model smoke requiring Python 3.11+.
+- Optional model dependencies may require large downloads.
+- GPU availability UNKNOWN.
+- Real model quality has not been benchmarked.
+- Some commit messages/details are UNKNOWN and must be inspected with git.
+- Phase 2.4 exact pytest count UNKNOWN.
 
 ## NEXT SMALL STEP
 
-Phase 3 — Reranker Provider is DONE. All verification passed.
+Implement:
 
-Possible next phases:
+Phase 2.6 — Configurable Reranker Provider
 
-1. Real model runtime smoke tests (needs Python 3.11+).
-2. Qdrant version alignment.
-3. Eval sample alignment.
-4. Production hardening.
-5. Frontend UI polish.
+Use NEXT_STEP.md.
+
+Expected commit:
+
+```bash
+git commit -m "feat: add configurable reranker provider"
+```
 
 ## BLOCKER
 
-Current blocker: NONE.
+Current known blocker:
+
+```text
+Docker runtime verification blocked by unavailable Docker daemon.
+```
+
+This does not block Phase 2.6 implementation.

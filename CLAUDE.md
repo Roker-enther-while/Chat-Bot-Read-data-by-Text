@@ -1,309 +1,472 @@
-# CLAUDE.md — VietMIRA Agent Rules
+# CLAUDE.md — VietMIRA Agent Charter
+
+## TRUE PROJECT PURPOSE
+
+VietMIRA is not a generic chatbot and not a CRUD demo.
+
+VietMIRA is an evidence-based multimedia retrieval assistant for AI Challenge-style search tasks.
+
+The system must help a user search large multimedia data using natural language and return concrete evidence from the dataset.
+
+The core job is:
+
+```text
+natural language query
+→ understand intent and modalities
+→ retrieve from image/video/audio/text
+→ rank candidates
+→ validate evidence
+→ return asset/segment/timestamp/evidence/explanation
+```
+
+A result is only useful if it points back to actual data evidence:
+
+- image/frame preview
+- video timestamp
+- OCR text
+- speech transcript
+- caption
+- detected objects
+- text chunk
+- validation result
+- explanation
+
+## FINAL PRODUCT GOAL
+
+The final product should become a working Vietnamese-aware multimedia search assistant that supports:
+
+- Interactive search through frontend UI.
+- Automatic challenge API through `/api/v1/auto/search`.
+- Image/video/audio/text ingestion.
+- Query planning from Vietnamese/English natural language.
+- Hybrid retrieval across visual, OCR, transcript, object, text, metadata, and temporal signals.
+- Evidence-first answers.
+- Evaluation and benchmark reports.
+
+## WHAT MATTERS MOST
+
+Do not optimize for looking complete.
+
+Optimize for this:
+
+**Can the system find the right multimedia moment and prove why it is right?**
+
+Every phase must improve one of these:
+
+- more real evidence extracted from data
+- better retrieval quality
+- better ranking
+- better temporal/video browsing
+- better benchmark measurement
+- safer production execution
+
+## FINAL PROJECT COMPLETION GOAL
+
+The project is not considered finished after one provider or one phase.
+
+VietMIRA is considered COMPLETE only when it can run as an evidence-based multimedia retrieval system with the following end-to-end capabilities:
+
+1. Upload or load multimedia assets:
+   - image
+   - video
+   - audio
+   - text
+
+2. Ingest and extract searchable evidence:
+   - image captions
+   - OCR text
+   - detected objects
+   - video keyframes
+   - video timestamps
+   - audio transcript
+   - text chunks
+
+3. Search with Vietnamese/English natural language queries.
+
+4. Return ranked results with:
+   - asset_id
+   - segment_id
+   - source_type
+   - timestamp_start / timestamp_end when applicable
+   - preview frame/image when applicable
+   - matched_evidence
+   - validation
+   - explanation
+
+5. Support both:
+   - frontend interactive search
+   - `/api/v1/auto/search` automatic challenge API
+
+6. Provide evaluation:
+   - Recall@K
+   - MRR
+   - latency
+   - benchmark/ablation report
+
+7. Provide production-ready basics:
+   - safe upload limits
+   - background ingestion jobs
+   - storage abstraction
+   - MinIO production storage mode
+   - clear docs and known limitations
+
+8. Pass final verification:
+   - pytest
+   - alembic SQL generation
+   - docker compose config
+   - frontend lint/build
+   - npm audit
+   - CLI help scripts
+   - demo/evaluation flow
+   - Docker runtime verification if daemon is available
+
+The agent must not stop after Phase 2.5 unless instructed by the user or blocked by a real blocker.
+
+After completing each phase, the agent must:
+1. update AGENT_REPORT.md
+2. update PHASE_LOG.md
+3. commit if verification passes
+4. move to the next required phase in PROJECT COMPLETION ROADMAP
+
+## PROJECT COMPLETION ROADMAP
+
+The required roadmap to finish the project is:
+
+### Phase 2.5 — Configurable Object Detection Provider ✅
+Purpose: populate object evidence for image/video search.
+
+### Phase 2.6 — Configurable Reranker Provider
+Purpose: improve ranking quality after hybrid retrieval.
+
+### Phase 2.7 — Video Audio Extraction + ASR
+Purpose: allow video speech/audio content to be searched through transcript evidence.
+
+### Phase 2.8 — Real Model Runtime Smoke Pack
+Purpose: provide one command to check OCR, embeddings, ASR, captioning, object detection, and reranker providers.
+
+### Phase 2.9 — Demo Dataset Pack
+Purpose: provide reproducible demo data structure and loader.
+
+### Phase 2.10 — Benchmark + Ablation Report
+Purpose: measure retrieval quality by modality and prove improvements.
+
+### Phase 2.11 — Similar Search
+Purpose: allow users to find visually/textually similar segments from a result.
+
+### Phase 2.12 — Timeline Navigation + Before/After Search
+Purpose: improve video browsing and temporal search.
+
+### Phase 2.13 — Background Ingestion Jobs
+Purpose: make ingestion robust for larger files and frontend polling.
+
+### Phase 2.14 — Upload Security + Limits
+Purpose: harden file upload behavior for production-readiness.
+
+### Phase 2.15 — Production Storage Mode with MinIO
+Purpose: support production object storage instead of only local filesystem.
+
+### Final Phase — Project Completion Audit
+Purpose: verify the entire system, docs, demo flow, benchmark, and commit/push final result.
+
+The project is complete only after the Final Phase passes or has clearly documented blockers.
+
+## FINAL PROJECT DONE CONDITION
+
+The project is DONE only when all required phases through the Final Phase are complete.
+
+Final completion requires:
+
+```text
+pytest passes
+alembic upgrade head --sql passes
+docker compose config --quiet passes
+frontend lint/build passes
+npm audit has no critical issue
+all CLI scripts have --help working
+upload → ingest → search flow documented
+auto search flow documented
+evaluation flow documented
+benchmark/ablation report generated or sample generation verified
+docs are updated
+KNOWN_LIMITATIONS.md is honest
+AGENT_REPORT.md is final
+PHASE_LOG.md is final
+working tree is clean
+final commit exists
+```
+
+If Docker daemon is unavailable, Docker runtime verification may remain documented as BLOCKED, but the agent must not falsely claim runtime pass.
+
+## CURRENT PRODUCT STATE
+
+MVP is already complete.
+
+The current phase is no longer about scaffolding. The system already has:
+
+- backend
+- frontend
+- upload
+- ingestion
+- search
+- auto API
+- evaluation
+- provider abstraction for OCR, embeddings, ASR, captioning
+
+The current work is Phase 2: turning the mock-first system into a real-model-capable retrieval system.
+
+## CURRENT NEXT PURPOSE
+
+The next concrete goal is:
+
+**Add reranker to improve ranking quality after hybrid retrieval.**
+
+Why this matters:
+
+The system already has hybrid retrieval combining multiple retrievers. But the final ranking can be improved by a reranking step that considers query-document relevance.
+
+Therefore the next implementation target is:
+
+**Phase 2.6 — Configurable Reranker Provider**
+
+## SUCCESS CRITERIA FOR CURRENT NEXT PHASE
+
+Phase 2.6 is successful when:
+
+- reranker provider is configurable (none|mock|cross_encoder)
+- default is no-op (pass-through)
+- cross_encoder is optional
+- missing cross_encoder dependency does not break tests
+- search pipeline optionally applies reranking
+- tests pass
+- docs explain how to enable cross_encoder
 
 ## PROJECT CHARTER
 
 ### Project name
 
-VietMIRA
+VietMIRA — Vietnamese Multimedia Intelligent Retrieval Assistant
+
+Repository: `Roker-enther-while/Chat-Bot-Read-data-by-Text`  
+Expected active branch for Phase 2 work: `phase-2-real-model-baseline`
 
 ### Core problem
 
-VietMIRA is built to solve a multimedia retrieval workflow problem: users need to upload media/documents, ingest them into searchable evidence segments, search across indexed content, run auto-search, evaluate retrieval results, and export submissions in a reproducible local/Docker environment.
+VietMIRA was created to solve the AI Challenge-style problem:
 
-The system must support a staged AI-provider architecture where expensive or optional real models can be enabled later, while the default MVP remains runnable with safe mock providers.
+> Build an intelligent virtual assistant that can analyze and retrieve deep information from large multimedia datasets including images, audio, video, and text.
 
-### Original goal
-
-INFERRED from project history: build a complete VietMIRA multimedia retrieval MVP that can be cloned, run locally, verified through tests/builds, and demonstrated end-to-end.
-
-Original required user-visible flow:
-
-1. Upload asset.
-2. Ingest asset.
-3. Segment/evidence creation.
-4. Vector indexing/search.
-5. Auto search.
-6. Evaluation.
-7. Export submission.
-
-### Current accepted goal
-
-Deliver a Dockerized, verifiable VietMIRA MVP with:
-
-- backend + frontend runtime
-- database/cache/vector/object storage services
-- upload → ingest → search → auto search → evaluation → export flow
-- provider-based AI model architecture
-- default mock behavior preserved
-- optional real provider integrations added phase by phase
-- reproducible verification evidence
-- clean git commits and pushed branch
-
-### Final product goal
-
-The final product should be a working multimedia retrieval platform that can be run with Docker Compose and demonstrated end-to-end. It should let a user upload assets, ingest them into evidence, search/retrieve relevant content, run auto-search, evaluate results, and export outputs.
-
-### Success criteria
-
-The project is considered successful when:
-
-- Docker runtime starts all required services.
-- Frontend and backend run successfully.
-- Upload → ingest → search → auto search → evaluation → export works end-to-end.
-- Test suite passes.
-- Frontend lint/build passes.
-- Docker Compose config validates.
-- Database migrations validate.
-- Default mock/fallback providers work without optional heavy model dependencies.
-- Real providers are configurable and optional.
-- Evidence reports are generated for runtime verification.
-- New phases are small, separately verified, committed, and pushed.
-
-### Required deliverables
-
-Required deliverables known from current project history:
-
-- Backend service.
-- Frontend application.
-- Docker Compose runtime.
-- Postgres service.
-- Qdrant vector service.
-- Redis service.
-- MinIO service.
-- Upload/ingest/search/auto-search/eval/export workflow.
-- Provider pattern for model integrations.
-- Runtime verification reports:
-  - `outputs/reports/docker_runtime_verification.md`
-  - `outputs/metrics/docker_runtime_verification.json`
-- Documentation:
-  - `README.md`
-  - `KNOWN_LIMITATIONS.md`
-  - `docs/architecture.md`
-- Agent continuity files:
-  - `CLAUDE.md`
-  - `NEXT_STEP.md`
-  - `AGENT_REPORT.md`
-  - `PHASE_LOG.md`
-
-### Mandatory technical milestones already accepted
-
-- MVP source verification.
-- Docker runtime verification.
-- Object Detection provider.
-- Next: Reranker provider.
-
-### Auxiliary / experimental / extension work
-
-These are useful but not core MVP blockers unless the active phase requires them:
-
-- Real YOLO runtime test.
-- Real model smoke tests requiring Python 3.11+.
-- Reranker score tuning.
-- Qdrant server/client version alignment.
-- Production hardening.
-- Better aligned evaluation sample dataset.
-- Real large-model provider runtime tests.
-
-### Deprecated / removed goals
-
-UNKNOWN. No explicit deprecated VietMIRA goal is known from the current history.
-
-### Non-goals / out-of-scope
-
-Unless a phase explicitly requests it, do not:
-
-- build unrelated UI features
-- refactor the entire backend/frontend
-- replace the provider architecture
-- make real model dependencies mandatory
-- download large models during tests
-- require GPU/real model runtime for default MVP
-- rewrite previous commits
-- change Docker runtime verification scope after it has passed
-- mix this project with TCN-Attention-BiLSTM, delivery routing, BBC GoodFood, Smart Scheduler, or other user projects
+The original challenge context is similar to international multimedia retrieval competitions such as Lifelog Search Challenge and Video Browser Showdown. The system must help users search a multimedia collection using natural language queries and return evidence-backed results such as frames, timestamps, OCR text, transcript snippets, captions, objects, and explanations.
 
 ### Hard constraints
 
-- Work only inside the current repository.
-- Preserve default mock behavior.
-- Preserve fallback behavior.
-- Keep optional real model integrations optional.
-- Do not break Docker default runtime.
-- Do not break existing upload/ingest/search/eval/export flow.
-- Do not claim real model runtime has been verified unless it actually ran.
-- Do not claim evaluation quality is high if ground truth sample was not ingested.
-- Do not commit unverified work.
-- Do not apply stash blindly.
-- Do not mix out-of-scope changes into phase commits.
+- Default behavior must remain deterministic mock/fallback.
+- Optional real model dependencies must not be required for normal tests.
+- Tests must not require Docker daemon.
+- Tests must not require Qdrant runtime.
+- Tests must not require GPU.
+- Tests must not require downloading large models.
+- If optional dependency is missing and fallback is enabled, use mock fallback.
+- If fallback is disabled, raise a controlled configuration error.
+- Do not hard-code secrets.
+- Do not break existing API responses unless the phase explicitly requires migration.
+- Do not claim Docker runtime pass unless `docker compose up --build` actually succeeded.
 
 ### Quality bar
 
-A phase is acceptable only when:
+Every change must be:
 
-- scope is small and clear
-- tests cover new behavior
-- old behavior is preserved
-- required verification commands pass
-- docs are updated if behavior/config changes
-- smoke scripts exit cleanly
-- commit message is phase-appropriate
-- `AGENT_REPORT.md` and `PHASE_LOG.md` are updated
+- small
+- scoped to the current phase
+- tested
+- documented when user-visible
+- backward compatible where possible
+- safe under missing optional dependencies
+- verified by commands before reporting DONE
+
+### Non-goals / out-of-scope
+
+Do not treat the following as required for the current immediate phase unless explicitly stated:
+
+- Production authentication.
+- Full multi-user authorization.
+- Perfect temporal reasoning.
+- Full-scale million-frame performance optimization.
+- Mandatory GPU execution.
+- Mandatory real model execution in unit tests.
+- Mandatory Docker runtime success if Docker daemon is unavailable.
+- Real model quality claims without real smoke/benchmark evidence.
+- Copying external code without license review and NOTICE update.
 
 ## WORKFLOW RULES
 
+### Your job
+
+Your job is not to add random features. Your job is to make VietMIRA better at finding the correct multimedia evidence for natural language queries.
+
+A phase is valuable only if it improves evidence extraction, retrieval quality, ranking, evaluation, or production reliability.
+
+### Repo boundary
+
+Work only inside the current repo. Do not edit unrelated projects or global machine state except installing dependencies explicitly required by the current phase.
+
 ### Required reading before work
 
-Before making changes, always read:
+Before modifying code, always inspect repo state and read:
 
-1. `CLAUDE.md`
-2. `NEXT_STEP.md`
-3. `AGENT_REPORT.md`
-4. `PHASE_LOG.md`
-5. relevant source files
-6. relevant tests
+- CLAUDE.md
+- NEXT_STEP.md
+- AGENT_REPORT.md
+- PHASE_LOG.md
+- README.md
+- KNOWN_LIMITATIONS.md
+- Relevant source files for the phase
 
-If any of these files are missing, recreate them from known project state before continuing.
+Do not rely only on prior chat history. Inspect actual files.
 
-### Repo inspection before edits
+### Scope discipline
 
-Always inspect current repo state first:
+- Do only the current phase/task in NEXT_STEP.md.
+- Do not implement later planned phases early.
+- Do not refactor broadly unless required by the current phase.
+- Do not add new services or dependencies unless explicitly required.
+- Do not remove existing mock providers or fallback logic.
+
+### Mock/fallback contract
+
+Preserve these patterns:
+
+- default provider is mock/no-op
+- real provider is optional
+- optional dependencies are imported lazily
+- fallback behavior is configurable
+- missing dependency must not break default tests
+- unknown provider should raise controlled configuration error
+
+Existing providers follow this pattern:
+
+```text
+OCR_PROVIDER=mock|paddleocr
+IMAGE_EMBEDDING_PROVIDER=mock|clip
+TEXT_EMBEDDING_PROVIDER=mock|sentence_transformers
+ASR_PROVIDER=mock|whisper
+CAPTIONING_PROVIDER=mock|transformers_vlm
+OBJECT_DETECTION_PROVIDER=mock|yolo
+```
+
+The next provider should follow the same pattern:
+
+```text
+RERANKER_PROVIDER=none|mock|cross_encoder
+```
+
+### Verification rules
+
+Do not report DONE unless verification has run.
+
+For backend changes:
 
 ```bash
-git status
-git branch --show-current
-git log -3 --oneline
-
-If the next phase involves stashed work, inspect stash before applying:
-
-git stash list
-git stash show --stat stash@{0}
-git stash show --stat stash@{1}
-
-Use patch inspection before applying:
-
-git stash show -p stash@{0}
-git stash show -p stash@{1}
-Change policy
-Do not edit outside the active phase scope.
-Keep changes minimal.
-Prefer additive provider modules/config/tests over broad refactors.
-Preserve existing behavior when a feature is disabled.
-If a feature is optional, default should not require its dependency.
-If applying stash, apply only relevant files/changes.
-If conflict is unsafe, stop and report BLOCKER.
-Verification policy
-
-Do not report DONE unless phase-specific verification passes.
-
-For backend/provider phases, required baseline verification is:
-
-cd backend && python -m pytest -q
+pytest
 alembic upgrade head --sql
 docker compose config --quiet
-cd frontend && npm run lint
-cd frontend && npm run build
+```
 
-For Reranker phase, also run:
+For frontend changes:
 
-python scripts/smoke_real_reranker.py
+```bash
+npm run lint
+npm run build
+npm audit --omit=dev
+```
+
+For new scripts:
+
+```bash
+python scripts/<script_name>.py --help
+```
+
+If Docker daemon is unavailable, this is an environment blocker for runtime verification, not necessarily a code failure. Still run:
+
+```bash
+docker compose config --quiet
+```
+
+### Debug rules
 
 If a command fails:
 
-read the error
-identify the smallest root-cause fix
-fix only that scope
-rerun the failed command
-update AGENT_REPORT.md
-Provider pattern rules
+1. Capture exact command and error.
+2. Classify failure:
+   - dependency
+   - import/module path
+   - database/migration
+   - Docker daemon/environment
+   - Docker Compose config
+   - frontend lint/build
+   - backend runtime
+   - schema/API validation
+   - test expectation mismatch
+3. Apply the smallest safe fix.
+4. Rerun the failed command.
+5. Continue until pass or a real blocker is proven.
 
-Every AI/model provider must follow the established provider pattern:
+### BLOCKER rules
 
-config lives in backend settings/config
-default mock/disabled behavior is safe
-real provider is optional
-missing optional dependency:
-falls back to mock if fallback enabled
-raises clear error if fallback disabled
-tests must not download real models
-smoke scripts must support clean non-strict exit when optional dependencies are missing
+Only declare BLOCKER when the issue cannot be fixed within the current phase scope.
 
-Known providers already following this direction:
+Known possible blockers:
 
-OCR
-ASR
-embedding
-captioning
-object detection
+- Docker daemon unavailable.
+- Python version below 3.11 for real model smoke.
+- Optional real model dependency unavailable.
+- Model download/network unavailable.
+- GPU unavailable.
+- External service not running.
 
-Current next provider:
+Use this format:
 
-reranker
-Commit policy
+```text
+BLOCKER:
+- Reason:
+- Evidence:
+- Tried:
+- Required action:
+```
 
-Only commit after verification passes.
-
-Before commit:
-
-git status
-git diff --stat
-
-Use phase-specific commit message. Current next expected commit:
-
-git commit -m "feat: add configurable reranker provider"
-
-Push target:
-
-git push origin phase-2-real-model-baseline
-
-After push:
-
-git status
-git log -1 --oneline
-Report/log update policy
+### Reporting rules
 
 At the end of every work session, update:
 
-AGENT_REPORT.md
-PHASE_LOG.md
+- AGENT_REPORT.md
+- PHASE_LOG.md
 
-If DONE, record:
+Report must include:
 
-files changed
-commands run
-verification result
-commit hash
-push result
-remaining issues
-next small step
+- current state
+- done items
+- changed files
+- commands run
+- verification result
+- commit hash if any
+- remaining issues
+- risks
+- next small step
+- blocker status
 
-If blocked, record:
+### Commit rules
 
-exact command
-exact error
-attempted fixes
-why continuing is unsafe
-required human action
-KNOWN PROJECT FACTS
-Branches and commits
+Commit only if the current phase requests it or the user asks.
 
-Known branch:
+Before commit:
 
-phase-2-real-model-baseline
+```bash
+git status
+```
 
-Known commits:
+Commit only after verification passes or a documented blocker is accepted.
 
-0d7b0e8 feat: complete VietMIRA multimedia retrieval MVP
-34abf5b fix: Docker runtime verification - CORS JSON format and alembic.ini in Dockerfile
-db63f92 feat: add configurable object detection provider
-Current next phase
+Expected commit format for current next phase:
 
-Phase 3 — Reranker Provider.
-
-Known remaining issues
-Reranker provider is pending.
-Reranker implementation/config are currently in stash:
-stash@{0}: wip: reranker implementation
-stash@{1}: wip: reranker provider config
-Real YOLO runtime not verified because current local Python was reported as 3.10.6 while real smoke requires Python 3.11+.
-Qdrant warning: client 1.18.0 vs server 1.12.4.
-Eval sample recall was 0 because sample ground truth asset video_00012 had not been ingested.
+```bash
+git commit -m "feat: add configurable object detection provider"
+```
