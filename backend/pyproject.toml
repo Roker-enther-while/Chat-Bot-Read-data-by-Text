@@ -32,6 +32,9 @@ ocr = [
 embeddings = [
   "sentence-transformers>=3.0.0"
 ]
+asr = [
+  "openai-whisper>=20231117"
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

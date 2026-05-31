@@ -59,7 +59,7 @@ asset video -> OpenCV metadata -> interval keyframes -> video_frame segments -> 
 Audio:
 
 ```text
-asset audio -> mock ASR transcript -> audio segment -> transcript evidence -> audio_text_dense
+asset audio -> ASR transcript (mock or Whisper) -> audio segment -> transcript evidence -> audio_text_dense
 ```
 
 Text:
@@ -101,22 +101,25 @@ Speed modes:
 
 ## Model Replacement Points
 
-Current default implementations are deterministic mocks, except OCR now has an optional PaddleOCR provider:
+Current default implementations are deterministic mocks, except OCR now has an optional PaddleOCR provider and ASR has an optional Whisper provider:
 
 - OCR: `backend/app/models/ocr.py`
   - `MockOCRModel`: default deterministic fallback.
   - `PaddleOCRModel`: optional real OCR provider selected with `OCR_PROVIDER=paddleocr`.
   - `get_ocr_model(settings)`: provider factory with fallback and configuration validation.
+- ASR: `backend/app/models/asr.py`
+  - `MockASRModel`: default deterministic fallback.
+  - `WhisperASRModel`: optional real ASR provider selected with `ASR_PROVIDER=whisper`.
+  - `get_asr_model(settings)`: provider factory with fallback and configuration validation.
 - Captioning: `backend/app/models/captioning.py`
 - Image/text embeddings: `backend/app/models/embedding.py`
   - `MockImageEmbeddingModel` and `MockTextEmbeddingModel`: default deterministic providers.
   - `SentenceTransformerImageEmbeddingModel`: optional CLIP-compatible image/text provider.
   - `SentenceTransformerTextEmbeddingModel`: optional text embedding provider.
   - `get_image_embedding_model(settings)` and `get_text_embedding_model(settings)`: provider factories with fallback and configuration validation.
-- ASR: `backend/app/models/asr.py`
 - Object detection and reranking: interface placeholders
 
-Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts. PaddleOCR can already be enabled via optional dependency installation and environment variables.
+Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts. PaddleOCR and Whisper can already be enabled via optional dependency installation and environment variables.
 
 ## OCR Provider Configuration
 
@@ -128,6 +131,18 @@ OCR_FALLBACK_TO_MOCK=true
 ```
 
 Image and video processors resolve OCR through `get_ocr_model(settings)`. This keeps default tests and local development on mock OCR while allowing a real provider in configured environments.
+
+## ASR Provider Configuration
+
+```text
+ASR_PROVIDER=mock|whisper
+ASR_MODEL=base
+ASR_LANGUAGE=vi
+ASR_DEVICE=cpu
+ASR_FALLBACK_TO_MOCK=true
+```
+
+Audio processor resolves ASR through `get_asr_model(settings)`. This keeps default tests and local development on mock ASR while allowing a real Whisper provider in configured environments.
 
 ## Embedding Provider Configuration
 

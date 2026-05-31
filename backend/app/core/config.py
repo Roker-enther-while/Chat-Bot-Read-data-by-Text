@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     ocr_use_gpu: bool = False
     ocr_fallback_to_mock: bool = True
 
+    asr_provider: str = "mock"
+    asr_model: str = "base"
+    asr_language: str = "vi"
+    asr_device: str = "cpu"
+    asr_fallback_to_mock: bool = True
+
     media_root: Path = Path("./data/media")
     storage_root: Path = Path("./data/raw")
     processed_root: Path = Path("./data/processed")

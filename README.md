@@ -60,6 +60,11 @@ Important variables:
 - `OCR_LANGUAGE`
 - `OCR_USE_GPU`
 - `OCR_FALLBACK_TO_MOCK`
+- `ASR_PROVIDER`
+- `ASR_MODEL`
+- `ASR_LANGUAGE`
+- `ASR_DEVICE`
+- `ASR_FALLBACK_TO_MOCK`
 - `IMAGE_EMBEDDING_PROVIDER`
 - `TEXT_EMBEDDING_PROVIDER`
 - `IMAGE_EMBEDDING_MODEL`
@@ -188,6 +193,46 @@ Behavior:
 - If PaddleOCR is missing and `OCR_FALLBACK_TO_MOCK=true`, ingestion falls back to `MockOCRModel`.
 - If PaddleOCR is missing and `OCR_FALLBACK_TO_MOCK=false`, startup/model creation raises a controlled configuration error.
 - `OCR_USE_GPU=true` is only useful when PaddleOCR and GPU runtime dependencies are installed on the host/container.
+
+## ASR Provider
+
+Default ASR remains deterministic mock:
+
+```bash
+ASR_PROVIDER=mock
+```
+
+Optional Whisper support can be enabled without changing ingestion APIs:
+
+```bash
+cd backend
+python -m pip install -e ".[asr]"
+ASR_PROVIDER=whisper
+ASR_MODEL=base
+ASR_LANGUAGE=vi
+ASR_DEVICE=cpu
+ASR_FALLBACK_TO_MOCK=true
+```
+
+Behavior:
+
+- `ASR_PROVIDER=mock`: uses `MockASRModel`, the default deterministic filename-based ASR.
+- `ASR_PROVIDER=whisper`: tries to import and run OpenAI Whisper.
+- If Whisper is missing and `ASR_FALLBACK_TO_MOCK=true`, ingestion falls back to `MockASRModel`.
+- If Whisper is missing and `ASR_FALLBACK_TO_MOCK=false`, startup/model creation raises a controlled configuration error.
+- `ASR_MODEL` accepts any Whisper model name: `tiny`, `base`, `small`, `medium`, `large`.
+- `ASR_LANGUAGE=vi` forces Vietnamese transcription. Leave empty for auto-detection.
+- `ASR_DEVICE=cpu` is the safest default. GPU use requires a compatible PyTorch/CUDA runtime.
+- First run downloads Whisper model weights (~140MB for `base`).
+
+Smoke test real ASR without Docker or Qdrant:
+
+```bash
+python scripts/smoke_real_asr.py
+python scripts/smoke_real_asr.py --audio path/to/sample.wav
+```
+
+The smoke script requires Python 3.11+ and `backend[asr]`.
 
 ## Embedding Providers
 
@@ -327,8 +372,10 @@ Reports:
 
 - Docker end-to-end runtime remains pending until the Docker daemon is available.
 - OCR defaults to deterministic mock; PaddleOCR is optional and not installed by default.
+- ASR defaults to deterministic mock; Whisper is optional and not installed by default.
 - Embeddings default to deterministic mocks; sentence-transformers providers are optional and not installed by default.
-- Captioning, ASR, object detection, and reranking are deterministic mock implementations.
+- Captioning, object detection, and reranking are deterministic mock implementations.
+- Video audio ASR is not yet integrated; video transcript remains mock/keyframe-level.
 - Qdrant indexing/search degrades safely when Qdrant is unavailable.
 - Video ingestion uses fixed-interval keyframes, not scene-boundary detection.
 - Temporal reasoning is MVP rule-based.
