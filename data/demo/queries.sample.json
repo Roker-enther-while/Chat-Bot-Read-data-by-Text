@@ -1,0 +1,16 @@
+{
+  "queries": [
+    {
+      "query_id": "demo_q_001",
+      "query": "Tim hinh anh co nguoi va xe may",
+      "expected_modalities": ["visual"],
+      "description": "Find images with person and motorbike"
+    },
+    {
+      "query_id": "demo_q_002",
+      "query": "Van ban ve du lich",
+      "expected_modalities": ["text"],
+      "description": "Find text about travel"
+    }
+  ]
+}

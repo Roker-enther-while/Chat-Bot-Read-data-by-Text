@@ -1,0 +1,92 @@
+{
+  "verification_date": "2026-05-31",
+  "repo": "VietMIRA",
+  "branch": "phase-2-real-model-baseline",
+  "commit": "8f6bfa1",
+  "docker": {
+    "engine_version": "29.4.0",
+    "compose_version": "5.1.1",
+    "daemon_status": "running"
+  },
+  "services": {
+    "postgres": {"status": "healthy", "image": "postgres:16-alpine", "port": 5432},
+    "qdrant": {"status": "running", "image": "qdrant/qdrant:v1.12.4", "port": 6333},
+    "redis": {"status": "healthy", "image": "redis:7-alpine", "port": 6379},
+    "minio": {"status": "running", "image": "minio/minio:RELEASE.2025-04-22", "port": 9000},
+    "backend": {"status": "healthy", "image": "vietmira-backend", "port": 8000},
+    "frontend": {"status": "running", "image": "vietmira-frontend", "port": 3000}
+  },
+  "endpoints": {
+    "frontend_url": "http://localhost:3000",
+    "backend_api_url": "http://localhost:8000/api/v1",
+    "health_url": "http://localhost:8000/api/v1/health",
+    "health_status": "ok"
+  },
+  "database_migration": {
+    "tool": "alembic",
+    "revision": "0001_initial_schema",
+    "status": "success"
+  },
+  "demo_flow": {
+    "upload": {
+      "status": "success",
+      "asset_id": "text_321f1fa6945a4eefbd52c2ef1fafb695",
+      "asset_type": "text"
+    },
+    "ingest": {
+      "status": "completed",
+      "segments_created": 1,
+      "evidence_created": 1,
+      "qdrant_indexed": true
+    },
+    "search": {
+      "status": "success",
+      "results_count": 1,
+      "latency_ms": 11
+    },
+    "auto_search": {
+      "status": "success",
+      "answers_count": 1,
+      "latency_ms": 6
+    },
+    "evaluation": {
+      "status": "success",
+      "Recall_at_1": 0.0,
+      "Recall_at_5": 0.0,
+      "Recall_at_10": 0.0,
+      "MRR": 0.0,
+      "latency_avg_ms": 20.0,
+      "latency_p50_ms": 20.0,
+      "latency_p95_ms": 20.0,
+      "total_queries": 1,
+      "answered_queries": 1,
+      "note": "Recall=0 because eval sample ground truth references asset not in DB"
+    },
+    "export_submission": {
+      "status": "success",
+      "rows_exported": 1
+    }
+  },
+  "verification_commands": {
+    "pytest": {"status": "passed", "tests": 101, "warnings": 4},
+    "npm_lint": {"status": "clean"},
+    "npm_build": {"status": "success", "compiler": "turbopack"},
+    "docker_compose_config": {"status": "ok"}
+  },
+  "bug_fixes_applied": [
+    {
+      "file": ".env.example",
+      "issue": "BACKEND_CORS_ORIGINS not valid JSON for list[str] field",
+      "fix": "Changed to JSON array format"
+    },
+    {
+      "file": "backend/Dockerfile",
+      "issue": "alembic.ini not copied into Docker image",
+      "fix": "Added alembic.ini to COPY instruction"
+    }
+  ],
+  "warnings": [
+    "Qdrant client 1.18.0 vs server 1.12.4 version mismatch (non-blocking)"
+  ],
+  "blocking_errors": []
+}

@@ -1,25 +1,52 @@
-.env
-.venv/
+# Python caches
 __pycache__/
+*.py[cod]
+*.pyo
 .pytest_cache/
-*.pyc
+.mypy_cache/
+.ruff_cache/
 *.egg-info/
 
+# Virtual environments
+.venv/
+.venv313/
+venv/
+
+# Node / frontend
 node_modules/
 .next/
 out/
+dist/
+build/
 npm-debug.log*
-.logs/
 
-data/media/*
-!data/media/.gitkeep
-data/raw/*
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Runtime data
+data/raw/**
+data/processed/**
+data/media/**
+data/demo_live/**
 !data/raw/.gitkeep
-data/processed/*
 !data/processed/.gitkeep
+!data/media/.gitkeep
 
-reports/*
+# Official dataset placeholder only
+data/official/**
+!data/official/.gitkeep
+!data/official/README.md
+
+# Reports / generated outputs
+reports/**
 !reports/.gitkeep
 
+# Logs
+*.log
+.logs/
+
+# OS
 .DS_Store
 Thumbs.db

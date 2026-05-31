@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.db import crud
 from app.db.qdrant import search as qdrant_search
-from app.models.embedding import ImageEmbeddingModel
+from app.models.embedding import get_image_embedding_model
 from app.search.query_planner import QueryPlan
 
 
@@ -161,9 +161,8 @@ class ImageTextRetriever(BaseRetriever):
         settings = get_settings()
         if settings.enable_qdrant_indexing:
             try:
-                vector = ImageEmbeddingModel(settings.image_embedding_dim).embed_text(
-                    query_plan.visual_query or query_plan.text_query
-                )
+                embedding_model = get_image_embedding_model(settings)
+                vector = embedding_model.embed_text(query_plan.visual_query or query_plan.text_query)
                 response = qdrant_search(settings.image_collection_name, vector, top_k, filters)
                 points = getattr(response, "points", response)
                 qdrant_results = []

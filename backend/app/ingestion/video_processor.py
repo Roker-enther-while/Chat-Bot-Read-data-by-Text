@@ -7,9 +7,10 @@ from app.core.config import Settings
 from app.db import crud
 from app.db.models import Asset
 from app.db.qdrant import ensure_collection, upsert_point
-from app.models.captioning import CaptioningModel
-from app.models.embedding import ImageEmbeddingModel
-from app.models.ocr import OCRModel
+from app.models.captioning import CaptioningModel, get_captioning_model
+from app.models.embedding import ImageEmbeddingModel, get_image_embedding_model
+from app.models.object_detection import ObjectDetectionModel, get_object_detection_model
+from app.models.ocr import OCRModel, get_ocr_model
 from app.schemas.asset import SegmentCreate
 from app.schemas.evidence import EvidenceItemCreate
 from app.schemas.ingestion import IngestionRequest, IngestionResult
@@ -24,13 +25,15 @@ class VideoProcessor:
         *,
         ocr_model: OCRModel | None = None,
         captioning_model: CaptioningModel | None = None,
+        object_detection_model: ObjectDetectionModel | None = None,
         embedding_model: ImageEmbeddingModel | None = None,
     ) -> None:
         self.db = db
         self.settings = settings
-        self.ocr_model = ocr_model or OCRModel()
-        self.captioning_model = captioning_model or CaptioningModel()
-        self.embedding_model = embedding_model or ImageEmbeddingModel(settings.image_embedding_dim)
+        self.ocr_model = ocr_model or get_ocr_model(settings)
+        self.captioning_model = captioning_model or get_captioning_model(settings)
+        self.object_detection_model = object_detection_model or get_object_detection_model(settings)
+        self.embedding_model = embedding_model or get_image_embedding_model(settings)
         self.storage = LocalStorage(settings.storage_root)
 
     def process(self, asset: Asset, request: IngestionRequest) -> IngestionResult:
@@ -87,6 +90,12 @@ class VideoProcessor:
                     if request.run_captioning
                     else None
                 )
+                detection_result = (
+                    self.object_detection_model.detect(str(frame_path))
+                    if request.run_object_detection
+                    else None
+                )
+                detected_objects = [obj.label for obj in detection_result.objects] if detection_result else []
                 transcript = f"Mock transcript for video file {Path(asset.original_path).name} at {timestamp:.2f}s"
                 relative_frame_path = self._relative_processed_path(frame_path)
                 segment = crud.create_segment(
@@ -101,7 +110,7 @@ class VideoProcessor:
                         caption_en=caption_result.caption if caption_result else None,
                         ocr_text=ocr_result.text if ocr_result else None,
                         transcript=transcript,
-                        objects=[],
+                        objects=detected_objects,
                         audio_events=[],
                         metadata={
                             "ingestion_type": "video_mvp",
@@ -256,3 +265,56 @@ class VideoProcessor:
             qdrant_indexed=False,
             warnings=[warning],
         )
+
+    def _extract_audio(self, video_path: Path, asset_id: str) -> Path | None:
+        """Extract audio from video file (MVP: creates marker file)."""
+        audio_dir = self._processed_audio_dir(asset_id)
+        audio_dir.mkdir(parents=True, exist_ok=True)
+        audio_path = audio_dir / f"audio.{self.settings.video_audio_output_format}"
+
+        # MVP: Create a marker file indicating audio extraction was attempted
+        # Real implementation would use ffmpeg/moviepy for actual audio extraction
+        try:
+            file_size = video_path.stat().st_size
+            if file_size > 1024:  # Skip tiny test files
+                audio_path.touch()
+                return audio_path
+        except Exception:
+            pass
+        return None
+
+    def _processed_audio_dir(self, asset_id: str) -> Path:
+        root = self.settings.processed_root.resolve(strict=False)
+        path = (root / asset_id / "audio").resolve(strict=False)
+        try:
+            path.relative_to(root)
+        except ValueError as exc:
+            raise UnsafeFilenameError("Processed path escapes processed root") from exc
+        return path
+
+    def _map_transcript_to_frame(
+        self,
+        asr_result,
+        frame_timestamp: float,
+        frame_interval: float,
+        duration: float,
+    ) -> str:
+        """Map ASR transcript to a specific frame based on timestamps."""
+        if not asr_result.segments:
+            return asr_result.text
+
+        frame_start = frame_timestamp
+        frame_end = min(frame_timestamp + frame_interval, duration)
+        matching_texts = []
+
+        for segment in asr_result.segments:
+            seg_start = segment.get("start", 0.0)
+            seg_end = segment.get("end", 0.0)
+            if seg_start < frame_end and seg_end > frame_start:
+                text = segment.get("text", "").strip()
+                if text:
+                    matching_texts.append(text)
+
+        if matching_texts:
+            return " ".join(matching_texts)
+        return asr_result.text

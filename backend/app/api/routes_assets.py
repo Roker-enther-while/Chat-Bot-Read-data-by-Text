@@ -28,6 +28,14 @@ async def upload_asset(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> AssetUploadResponse:
+    # Validate file size
+    max_size_bytes = settings.max_upload_size_mb * 1024 * 1024
+    if file.size and file.size > max_size_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail=f"File too large. Maximum size: {settings.max_upload_size_mb}MB",
+        )
+
     try:
         safe_filename = sanitize_filename(file.filename)
         asset_type = detect_asset_type(safe_filename)
@@ -35,6 +43,20 @@ async def upload_asset(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except UnsupportedAssetTypeError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    # Validate extension against allowed list
+    ext = Path(safe_filename).suffix.lower()
+    allowed_extensions = {
+        "image": settings.allowed_image_extensions.split(","),
+        "video": settings.allowed_video_extensions.split(","),
+        "audio": settings.allowed_audio_extensions.split(","),
+        "text": settings.allowed_text_extensions.split(","),
+    }
+    if asset_type in allowed_extensions and ext not in allowed_extensions[asset_type]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Extension {ext} not allowed for {asset_type}",
+        )
 
     asset_id = f"{asset_type}_{uuid4().hex}"
     storage = LocalStorage(settings.storage_root)

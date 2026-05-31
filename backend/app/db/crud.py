@@ -1,7 +1,9 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Asset, EvidenceItem, SearchLog, Segment
+from app.db.models import Asset, EvidenceItem, IngestionJob, SearchLog, Segment
 from app.schemas.asset import AssetCreate, SegmentCreate
 from app.schemas.evidence import EvidenceItemCreate
 from app.schemas.search import SearchLogCreate
@@ -175,3 +177,66 @@ def create_search_log(db: Session, search_log_in: SearchLogCreate) -> SearchLog:
 
 def get_search_log(db: Session, search_id: str) -> SearchLog | None:
     return db.get(SearchLog, search_id)
+
+
+def create_ingestion_job(db: Session, asset_id: str, job_id: str) -> IngestionJob:
+    now = datetime.now(timezone.utc)
+    job = IngestionJob(
+        job_id=job_id,
+        asset_id=asset_id,
+        status="queued",
+        progress=0.0,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+    return job
+
+
+def get_ingestion_job(db: Session, job_id: str) -> IngestionJob | None:
+    return db.get(IngestionJob, job_id)
+
+
+def list_ingestion_jobs(
+    db: Session,
+    *,
+    asset_id: str | None = None,
+    offset: int = 0,
+    limit: int = 100,
+) -> list[IngestionJob]:
+    stmt = select(IngestionJob)
+    if asset_id:
+        stmt = stmt.where(IngestionJob.asset_id == asset_id)
+    stmt = stmt.order_by(IngestionJob.created_at.desc(), IngestionJob.job_id).offset(offset).limit(limit)
+    return list(db.scalars(stmt))
+
+
+def update_ingestion_job(
+    db: Session,
+    job: IngestionJob,
+    *,
+    status: str | None = None,
+    progress: float | None = None,
+    message: str | None = None,
+    warnings: list[str] | None = None,
+) -> IngestionJob:
+    now = datetime.now(timezone.utc)
+    if status is not None:
+        job.status = status
+        if status == "running" and job.started_at is None:
+            job.started_at = now
+        if status in ("completed", "failed"):
+            job.completed_at = now
+    if progress is not None:
+        job.progress = progress
+    if message is not None:
+        job.message = message
+    if warnings is not None:
+        job.warnings = warnings
+    job.updated_at = now
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+    return job
