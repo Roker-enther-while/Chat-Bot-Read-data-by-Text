@@ -62,6 +62,10 @@ services:
       TEXT_COLLECTION_NAME: text_chunks_dense
       AUDIO_COLLECTION_NAME: audio_text_dense
       ENABLE_QDRANT_INDEXING: "true"
+      OCR_PROVIDER: ${OCR_PROVIDER:-mock}
+      OCR_LANGUAGE: ${OCR_LANGUAGE:-vi}
+      OCR_USE_GPU: ${OCR_USE_GPU:-false}
+      OCR_FALLBACK_TO_MOCK: ${OCR_FALLBACK_TO_MOCK:-true}
       MEDIA_ROOT: /data/media
       STORAGE_ROOT: /data/raw
       PROCESSED_ROOT: /data/processed

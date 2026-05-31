@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     text_collection_name: str = "text_chunks_dense"
     audio_collection_name: str = "audio_text_dense"
     enable_qdrant_indexing: bool = True
+    ocr_provider: str = "mock"
+    ocr_language: str = "vi"
+    ocr_use_gpu: bool = False
+    ocr_fallback_to_mock: bool = True
 
     media_root: Path = Path("./data/media")
     storage_root: Path = Path("./data/raw")

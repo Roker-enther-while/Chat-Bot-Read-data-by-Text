@@ -101,15 +101,29 @@ Speed modes:
 
 ## Model Replacement Points
 
-Current implementations are deterministic mocks:
+Current default implementations are deterministic mocks, except OCR now has an optional PaddleOCR provider:
 
 - OCR: `backend/app/models/ocr.py`
+  - `MockOCRModel`: default deterministic fallback.
+  - `PaddleOCRModel`: optional real OCR provider selected with `OCR_PROVIDER=paddleocr`.
+  - `get_ocr_model(settings)`: provider factory with fallback and configuration validation.
 - Captioning: `backend/app/models/captioning.py`
 - Image/text embeddings: `backend/app/models/embedding.py`
 - ASR: `backend/app/models/asr.py`
 - Object detection and reranking: interface placeholders
 
-Real PaddleOCR/VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts.
+Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts. PaddleOCR can already be enabled via optional dependency installation and environment variables.
+
+## OCR Provider Configuration
+
+```text
+OCR_PROVIDER=mock|paddleocr
+OCR_LANGUAGE=vi
+OCR_USE_GPU=false
+OCR_FALLBACK_TO_MOCK=true
+```
+
+Image and video processors resolve OCR through `get_ocr_model(settings)`. This keeps default tests and local development on mock OCR while allowing a real provider in configured environments.
 
 ## Operational Notes
 

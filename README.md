@@ -56,6 +56,10 @@ Important variables:
 - `IMAGE_COLLECTION_NAME`
 - `TEXT_COLLECTION_NAME`
 - `AUDIO_COLLECTION_NAME`
+- `OCR_PROVIDER`
+- `OCR_LANGUAGE`
+- `OCR_USE_GPU`
+- `OCR_FALLBACK_TO_MOCK`
 - `NEXT_PUBLIC_API_BASE_URL`
 
 No API keys are hard-coded.
@@ -151,6 +155,33 @@ Implemented ingestion:
 - Text: `.txt`, `.md`, `.json`, `.csv` parsing, deterministic chunking, `text_chunk` evidence.
 
 Qdrant indexing is attempted when enabled. If Qdrant is unavailable, ingestion returns `completed_with_warnings` instead of crashing.
+
+## OCR Provider
+
+Default OCR remains deterministic mock:
+
+```bash
+OCR_PROVIDER=mock
+```
+
+Optional PaddleOCR support can be enabled without changing ingestion APIs:
+
+```bash
+cd backend
+python -m pip install -e ".[ocr]"
+OCR_PROVIDER=paddleocr
+OCR_LANGUAGE=vi
+OCR_USE_GPU=false
+OCR_FALLBACK_TO_MOCK=true
+```
+
+Behavior:
+
+- `OCR_PROVIDER=mock`: uses `MockOCRModel`, the default deterministic filename-based OCR.
+- `OCR_PROVIDER=paddleocr`: tries to import and run PaddleOCR.
+- If PaddleOCR is missing and `OCR_FALLBACK_TO_MOCK=true`, ingestion falls back to `MockOCRModel`.
+- If PaddleOCR is missing and `OCR_FALLBACK_TO_MOCK=false`, startup/model creation raises a controlled configuration error.
+- `OCR_USE_GPU=true` is only useful when PaddleOCR and GPU runtime dependencies are installed on the host/container.
 
 ## Interactive Search
 
@@ -250,7 +281,8 @@ Reports:
 ## Known Limitations
 
 - Docker end-to-end runtime remains pending until the Docker daemon is available.
-- OCR, captioning, embeddings, ASR, object detection, and reranking are deterministic mock implementations.
+- OCR defaults to deterministic mock; PaddleOCR is optional and not installed by default.
+- Captioning, embeddings, ASR, object detection, and reranking are deterministic mock implementations.
 - Qdrant indexing/search degrades safely when Qdrant is unavailable.
 - Video ingestion uses fixed-interval keyframes, not scene-boundary detection.
 - Temporal reasoning is MVP rule-based.
@@ -264,4 +296,5 @@ Reports:
 - `docs/api.md`
 - `docs/data_schema.md`
 - `docs/evaluation.md`
+- `KNOWN_LIMITATIONS.md`
 - `NOTICE.md`
