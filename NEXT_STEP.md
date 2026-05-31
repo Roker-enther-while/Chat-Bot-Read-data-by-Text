@@ -37,60 +37,31 @@ Expected useful output:
 
 ## CURRENT EXECUTION OBJECTIVE
 
-Phase 2.5 — Configurable Object Detection Provider is DONE.
-Phase 2.6 — Configurable Reranker Provider is DONE.
+All implementation phases (2.5 through 2.15) are DONE.
 
-The next meaningful improvement is to allow video speech/audio content to be searched through transcript evidence.
+The next meaningful step is to run the Final Phase — Project Completion Audit.
 
-Current problem:
+Current status:
 
-- Video ingestion creates mock transcripts.
-- Real audio from video is not extracted or transcribed.
-- This limits search quality for speech-based video queries.
+- Phase 2.5 — Object Detection: DONE (`db63f92`)
+- Phase 2.6 — Reranker: DONE (`e624966`, `7cdd3ee`)
+- Phase 2.7 — Video Audio Extraction + ASR: DONE (`2773a0b`)
+- Phase 2.8 — Real Model Smoke Pack: DONE (`61ec706`)
+- Phase 2.9 — Demo Dataset Pack: DONE (`ee13ab8`)
+- Phase 2.10 — Benchmark + Ablation Report: DONE (`a800469`)
+- Phase 2.11 — Similar Search: DONE (`f91e996`)
+- Phase 2.12 — Timeline Navigation: DONE (`af74ca8`)
+- Phase 2.13 — Background Ingestion Jobs: DONE (`d83bb5c`)
+- Phase 2.14 — Upload Security + Limits: DONE (`cce9134`)
+- Phase 2.15 — MinIO Storage: DONE (`089cbc4`)
 
 ## NEXT PHASE
 
-**Phase 2.7 — Video Audio Extraction + ASR**
+**Final Phase — Project Completion Audit**
 
 ## WHY THIS PHASE EXISTS
 
-Video audio extraction directly supports the core project goal:
-
-**find multimedia evidence based on speech/audio content**
-
-It enables queries like:
-
-- "Tìm đoạn video có người nói về du lịch"
-- "Find video where someone mentions motorbike"
-- "Video có tiếng còi"
-
-It improves:
-
-- transcript evidence quality
-- TranscriptRetriever for video
-- search for speech-based queries
-- benchmark quality
-
-## IMPLEMENTATION TARGET
-
-Add config:
-
-```text
-VIDEO_EXTRACT_AUDIO=true
-VIDEO_AUDIO_ASR_ENABLED=true
-VIDEO_AUDIO_SAMPLE_RATE=16000
-VIDEO_AUDIO_OUTPUT_FORMAT=wav
-```
-
-## REQUIRED CODE OUTCOME
-
-After this phase:
-
-- VideoProcessor can extract audio from video.
-- VideoProcessor runs ASR on extracted audio.
-- Transcript evidence is stored for video segments.
-- Search can find video by transcript content.
-- Tests prove the flow works.
+All features are implemented. The project needs a final verification pass to confirm everything works together and documentation is complete.
 
 ## VERIFICATION REQUIRED
 
@@ -100,6 +71,12 @@ Run:
 pytest
 alembic upgrade head --sql
 docker compose config --quiet
+npm run lint
+npm run build
+npm audit --omit=dev
+python scripts/smoke_models.py --help
+python scripts/run_benchmark.py --help
+python scripts/load_demo_dataset.py --help
 ```
 
 ## DONE CONDITION
@@ -107,15 +84,17 @@ docker compose config --quiet
 Only report DONE if:
 
 - all required verification passes
-- video ingestion produces transcript evidence
-- search can find video by transcript
-- docs are updated
-- commit is created
+- docs are updated and honest
+- KNOWN_LIMITATIONS.md is honest
+- AGENT_REPORT.md is final
+- PHASE_LOG.md is final
+- working tree is clean
+- final commit exists
 
 Expected commit:
 
 ```bash
-git commit -m "feat: add video audio extraction and ASR ingestion"
+git commit -m "docs: finalize project completion audit"
 ```
 
 ## BLOCKER CONDITION
@@ -123,26 +102,15 @@ git commit -m "feat: add video audio extraction and ASR ingestion"
 Acceptable non-blocking cases:
 
 - Docker daemon unavailable
-- Python < 3.11 for real ASR smoke
-- ffmpeg not installed
+- Python < 3.11 for real model smoke
 
-These are only blockers for real runtime smoke, not for Phase 2.7 implementation.
+These are only blockers for real runtime smoke, not for the Final Phase audit.
 
 ## AFTER THIS PHASE
 
-Do not stop permanently after Phase 2.5.
+After the Final Phase is DONE, the project is complete.
 
-After Phase 2.7 is DONE, continue to the next phase in this order unless the user instructs otherwise:
-
-1. Phase 2.8 — Real Model Runtime Smoke Pack
-2. Phase 2.9 — Demo Dataset Pack
-3. Phase 2.10 — Benchmark + Ablation Report
-4. Phase 2.11 — Similar Search
-5. Phase 2.12 — Timeline Navigation + Before/After Search
-6. Phase 2.13 — Background Ingestion Jobs
-7. Phase 2.14 — Upload Security + Limits
-8. Phase 2.15 — Production Storage Mode with MinIO
-9. Final Phase — Project Completion Audit
+No more implementation phases are required unless the user requests new features.
 
 Each phase must:
 

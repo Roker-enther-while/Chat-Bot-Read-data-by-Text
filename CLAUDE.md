@@ -138,31 +138,31 @@ Purpose: populate object evidence for image/video search.
 ### Phase 2.6 — Configurable Reranker Provider ✅
 Purpose: improve ranking quality after hybrid retrieval.
 
-### Phase 2.7 — Video Audio Extraction + ASR
+### Phase 2.7 — Video Audio Extraction + ASR ✅
 Purpose: allow video speech/audio content to be searched through transcript evidence.
 
-### Phase 2.8 — Real Model Runtime Smoke Pack
+### Phase 2.8 — Real Model Runtime Smoke Pack ✅
 Purpose: provide one command to check OCR, embeddings, ASR, captioning, object detection, and reranker providers.
 
-### Phase 2.9 — Demo Dataset Pack
+### Phase 2.9 — Demo Dataset Pack ✅
 Purpose: provide reproducible demo data structure and loader.
 
-### Phase 2.10 — Benchmark + Ablation Report
+### Phase 2.10 — Benchmark + Ablation Report ✅
 Purpose: measure retrieval quality by modality and prove improvements.
 
-### Phase 2.11 — Similar Search
+### Phase 2.11 — Similar Search ✅
 Purpose: allow users to find visually/textually similar segments from a result.
 
-### Phase 2.12 — Timeline Navigation + Before/After Search
+### Phase 2.12 — Timeline Navigation + Before/After Search ✅
 Purpose: improve video browsing and temporal search.
 
-### Phase 2.13 — Background Ingestion Jobs
+### Phase 2.13 — Background Ingestion Jobs ✅
 Purpose: make ingestion robust for larger files and frontend polling.
 
-### Phase 2.14 — Upload Security + Limits
+### Phase 2.14 — Upload Security + Limits ✅
 Purpose: harden file upload behavior for production-readiness.
 
-### Phase 2.15 — Production Storage Mode with MinIO
+### Phase 2.15 — Production Storage Mode with MinIO ✅
 Purpose: support production object storage instead of only local filesystem.
 
 ### Final Phase — Project Completion Audit
@@ -216,28 +216,36 @@ The current work is Phase 2: turning the mock-first system into a real-model-cap
 
 ## CURRENT NEXT PURPOSE
 
+All implementation phases (2.5 through 2.15) are DONE.
+
 The next concrete goal is:
 
-**Allow video speech/audio content to be searched through transcript evidence.**
+**Run the Final Phase — Project Completion Audit to verify the entire system.**
 
 Why this matters:
 
-Video ingestion currently creates mock transcripts. Real audio from video is not extracted or transcribed. This limits search quality for speech-based video queries.
+All features are implemented. The project needs a final verification pass to confirm everything works together and documentation is complete.
 
 Therefore the next implementation target is:
 
-**Phase 2.7 — Video Audio Extraction + ASR**
+**Final Phase — Project Completion Audit**
 
 ## SUCCESS CRITERIA FOR CURRENT NEXT PHASE
 
-Phase 2.7 is successful when:
+The Final Phase is successful when:
 
-- VideoProcessor can extract audio from video
-- VideoProcessor runs ASR on extracted audio
-- Transcript evidence is stored for video segments
-- Search can find video by transcript content
-- Tests pass
-- Docs explain the feature
+- pytest passes
+- alembic upgrade head --sql passes
+- docker compose config --quiet passes
+- frontend lint/build passes
+- npm audit has no critical issue
+- all CLI scripts have --help working
+- docs are updated
+- KNOWN_LIMITATIONS.md is honest
+- AGENT_REPORT.md is final
+- PHASE_LOG.md is final
+- working tree is clean
+- final commit exists
 
 ## PROJECT CHARTER
 

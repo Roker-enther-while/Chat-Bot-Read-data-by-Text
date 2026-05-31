@@ -54,11 +54,11 @@ MVP completed and pushed to main.
 
 Current latest known completed provider phase:
 
-Phase 2.6 — Configurable Reranker Provider
+Phase 2.15 — Production Storage Mode with MinIO
 
 Next planned phase:
 
-Phase 2.7 — Video Audio Extraction + ASR
+Final Phase — Project Completion Audit
 
 Known environment limitations:
 
@@ -255,6 +255,140 @@ e624966 feat: add configurable reranker provider
 7cdd3ee feat: add reranker env config and optional dependency group
 ```
 
+### Phase 2.7 — Video Audio Extraction + ASR
+
+Completed:
+
+- VIDEO_EXTRACT_AUDIO=true
+- VIDEO_AUDIO_ASR_ENABLED=true
+- VIDEO_AUDIO_SAMPLE_RATE=16000
+- VIDEO_AUDIO_OUTPUT_FORMAT=wav
+- VideoProcessor audio extraction
+- ASR integration for video
+- Transcript mapping to frames
+
+Commit:
+
+```text
+2773a0b feat: add video audio extraction and ASR ingestion
+```
+
+### Phase 2.8 — Real Model Runtime Smoke Pack
+
+Completed:
+
+- scripts/smoke_models.py
+- --providers, --all, --quick, --output options
+- Tests all 6 providers: OCR, embedding, ASR, captioning, object detection, reranker
+
+Commit:
+
+```text
+61ec706 test: add unified real model smoke pack
+```
+
+### Phase 2.9 — Demo Dataset Pack
+
+Completed:
+
+- data/demo/ directory structure
+- manifest.sample.json
+- queries.sample.json
+- scripts/load_demo_dataset.py
+
+Commit:
+
+```text
+ee13ab8 feat: add demo dataset pack and loader
+```
+
+### Phase 2.10 — Benchmark + Ablation Report
+
+Completed:
+
+- scripts/run_benchmark.py
+- 7 ablation modes: text_only, visual_only, ocr_only, transcript_only, object_only, hybrid, hybrid_rerank
+- JSON, CSV, Markdown reports
+
+Commit:
+
+```text
+a800469 feat: add benchmark ablation reporting
+```
+
+### Phase 2.11 — Similar Search
+
+Completed:
+
+- POST /api/v1/search/similar endpoint
+- Visual, text, audio, auto modalities
+- Fallback when no text available
+
+Commit:
+
+```text
+f91e996 feat: add similar search
+```
+
+### Phase 2.12 — Timeline Navigation
+
+Completed:
+
+- GET /api/v1/search/timeline/{asset_id}
+- POST /api/v1/search/context
+- Before/center/after segments
+
+Commit:
+
+```text
+af74ca8 feat: add video timeline navigation
+```
+
+### Phase 2.13 — Background Ingestion Jobs
+
+Completed:
+
+- IngestionJob model
+- POST /api/v1/assets/{id}/ingest/async
+- GET /api/v1/assets/jobs/{id}
+- GET /api/v1/assets/jobs
+
+Commit:
+
+```text
+d83bb5c feat: add background ingestion jobs
+```
+
+### Phase 2.14 — Upload Security + Limits
+
+Completed:
+
+- MAX_UPLOAD_SIZE_MB config
+- Allowed extensions config
+- File size validation (413)
+- Extension validation (400)
+
+Commit:
+
+```text
+cce9134 feat: harden upload validation and limits
+```
+
+### Phase 2.15 — MinIO Storage Backend
+
+Completed:
+
+- StorageBackend base class
+- MinIOStorage implementation
+- get_storage_backend() factory
+- STORAGE_BACKEND, MINIO_* config
+
+Commit:
+
+```text
+089cbc4 feat: add configurable MinIO storage backend
+```
+
 ## CHANGED FILES
 
 Known changed files include:
@@ -421,21 +555,9 @@ Unknown:
 
 Project-level remaining issues:
 
-- Docker runtime verification pending.
-- Real OCR runtime smoke test pending.
-- Real embedding runtime smoke test pending.
-- Real ASR runtime smoke test pending.
-- Real captioning/VLM runtime smoke test pending.
-- Real object detection runtime smoke test pending.
-- Reranker provider not implemented yet.
-- Video audio extraction + ASR not implemented yet.
-- Demo dataset pack not implemented yet.
-- Benchmark ablation report not implemented yet.
-- Similar search not implemented yet.
-- Timeline navigation not implemented yet.
-- Background ingestion jobs not implemented yet.
-- Upload hardening not implemented yet.
-- MinIO production storage mode not implemented yet.
+- Docker runtime verification pending (blocked by Docker daemon).
+- Real model runtime smoke tests pending (blocked by Python 3.10.6 < 3.11).
+- Final Phase — Project Completion Audit not run yet.
 
 ## RISKS
 
@@ -449,16 +571,16 @@ Project-level remaining issues:
 
 ## NEXT SMALL STEP
 
-Implement:
+Run:
 
-Phase 2.7 — Video Audio Extraction + ASR
+Final Phase — Project Completion Audit
 
 Use NEXT_STEP.md.
 
 Expected commit:
 
 ```bash
-git commit -m "feat: add video audio extraction and ASR ingestion"
+git commit -m "docs: finalize project completion audit"
 ```
 
 ## BLOCKER
@@ -469,4 +591,4 @@ Current known blocker:
 Docker runtime verification blocked by unavailable Docker daemon.
 ```
 
-This does not block Phase 2.7 implementation.
+This does not block the Final Phase audit (only blocks Docker runtime verification).
