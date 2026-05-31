@@ -220,6 +220,14 @@ Notes:
 - Keep Qdrant collection names aligned with provider and dimension. If an existing collection was created with a different vector size, create a new collection name or recreate the old collection before indexing.
 - If `sentence-transformers` is missing and `EMBEDDING_FALLBACK_TO_MOCK=true`, VietMIRA falls back to deterministic mock embeddings. With fallback disabled, provider creation raises a controlled configuration error.
 
+Smoke test real providers without Docker or Qdrant:
+
+```bash
+python scripts/smoke_real_embeddings.py
+```
+
+The smoke script requires Python 3.11+, `backend[embeddings]`, and internet access on first run so Hugging Face model weights can be downloaded into the local model cache.
+
 ## Interactive Search
 
 ```bash

@@ -144,6 +144,14 @@ Image and video processors use the image embedding provider for images/keyframes
 
 Mock vector dimensions are controlled by `IMAGE_EMBEDDING_DIM` and `TEXT_EMBEDDING_DIM`. Real provider dimensions are discovered from model output. Qdrant collection names should be changed or recreated if switching to a provider with a different dimension from an existing collection.
 
+Local smoke testing for real providers:
+
+```bash
+python scripts/smoke_real_embeddings.py
+```
+
+This script instantiates both real embedding factories, embeds a short query and a generated Pillow image, and prints provider names, vector dimensions, vector previews, and vector norms. It does not require Qdrant or Docker. It does require Python 3.11+, optional `backend[embeddings]`, and model download access on first run.
+
 ## Operational Notes
 
 - Unit tests use SQLite and temporary storage; they do not require Docker, PostgreSQL, Redis, Qdrant, or MinIO.

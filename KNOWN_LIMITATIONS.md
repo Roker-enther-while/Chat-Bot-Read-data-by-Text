@@ -5,6 +5,7 @@
 - `OCR_USE_GPU=true` requires a GPU-capable PaddleOCR/PaddlePaddle runtime installed outside the default MVP setup.
 - Image/text embeddings default to deterministic mock behavior. sentence-transformers providers are optional and not installed in the default dependency set.
 - Real embedding first run can be slow because model weights may download.
+- Real embedding smoke requires Python 3.11+ and `backend[embeddings]`; the current Windows local shell used during development had Python 3.10.6, which blocks editable optional install by package metadata.
 - Switching embedding providers can change vector dimensions; use a new Qdrant collection name or recreate the old collection if dimensions differ.
 - Captioning, ASR, object detection, and reranking remain deterministic mock or placeholder implementations.
 - Qdrant indexing and search degrade safely when Qdrant is unavailable.
