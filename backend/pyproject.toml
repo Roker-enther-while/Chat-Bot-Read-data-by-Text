@@ -42,6 +42,9 @@ captioning = [
 object-detection = [
   "ultralytics>=8.0.0"
 ]
+reranker = [
+  "sentence-transformers>=3.0.0"
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
