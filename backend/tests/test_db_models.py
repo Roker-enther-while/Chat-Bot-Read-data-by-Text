@@ -12,6 +12,7 @@ def test_required_tables_and_columns_exist(db_session: Session):
         "segments",
         "evidence_items",
         "search_logs",
+        "ingestion_jobs",
     }
 
     columns_by_table = {
