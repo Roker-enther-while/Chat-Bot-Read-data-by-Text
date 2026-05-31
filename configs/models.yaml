@@ -1,12 +1,14 @@
 embedding:
   image_text:
     provider: mock
-    model_name: mock-clip
+    model_name: sentence-transformers/clip-ViT-B-32
     dimension: 64
   text:
     provider: mock
-    model_name: mock-text-embedding
+    model_name: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
     dimension: 64
+  device: cpu
+  fallback_to_mock: true
 ocr:
   provider: mock
   language: vi

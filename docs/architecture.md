@@ -109,6 +109,10 @@ Current default implementations are deterministic mocks, except OCR now has an o
   - `get_ocr_model(settings)`: provider factory with fallback and configuration validation.
 - Captioning: `backend/app/models/captioning.py`
 - Image/text embeddings: `backend/app/models/embedding.py`
+  - `MockImageEmbeddingModel` and `MockTextEmbeddingModel`: default deterministic providers.
+  - `SentenceTransformerImageEmbeddingModel`: optional CLIP-compatible image/text provider.
+  - `SentenceTransformerTextEmbeddingModel`: optional text embedding provider.
+  - `get_image_embedding_model(settings)` and `get_text_embedding_model(settings)`: provider factories with fallback and configuration validation.
 - ASR: `backend/app/models/asr.py`
 - Object detection and reranking: interface placeholders
 
@@ -124,6 +128,21 @@ OCR_FALLBACK_TO_MOCK=true
 ```
 
 Image and video processors resolve OCR through `get_ocr_model(settings)`. This keeps default tests and local development on mock OCR while allowing a real provider in configured environments.
+
+## Embedding Provider Configuration
+
+```text
+IMAGE_EMBEDDING_PROVIDER=mock|clip
+TEXT_EMBEDDING_PROVIDER=mock|sentence_transformers
+IMAGE_EMBEDDING_MODEL=sentence-transformers/clip-ViT-B-32
+TEXT_EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+EMBEDDING_DEVICE=cpu
+EMBEDDING_FALLBACK_TO_MOCK=true
+```
+
+Image and video processors use the image embedding provider for images/keyframes. Audio and text processors use the text embedding provider. `ImageTextRetriever` embeds text with the image provider so visual text queries stay in the same vector space as image/keyframe vectors.
+
+Mock vector dimensions are controlled by `IMAGE_EMBEDDING_DIM` and `TEXT_EMBEDDING_DIM`. Real provider dimensions are discovered from model output. Qdrant collection names should be changed or recreated if switching to a provider with a different dimension from an existing collection.
 
 ## Operational Notes
 

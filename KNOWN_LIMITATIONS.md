@@ -3,7 +3,10 @@
 - Docker runtime verification is blocked when Docker Desktop/daemon is unavailable.
 - OCR defaults to deterministic mock behavior. PaddleOCR is optional and not installed in the default dependency set.
 - `OCR_USE_GPU=true` requires a GPU-capable PaddleOCR/PaddlePaddle runtime installed outside the default MVP setup.
-- Captioning, image/text embeddings, ASR, object detection, and reranking remain deterministic mock or placeholder implementations.
+- Image/text embeddings default to deterministic mock behavior. sentence-transformers providers are optional and not installed in the default dependency set.
+- Real embedding first run can be slow because model weights may download.
+- Switching embedding providers can change vector dimensions; use a new Qdrant collection name or recreate the old collection if dimensions differ.
+- Captioning, ASR, object detection, and reranking remain deterministic mock or placeholder implementations.
 - Qdrant indexing and search degrade safely when Qdrant is unavailable.
 - Video ingestion extracts fixed-interval keyframes rather than scene boundaries.
 - Temporal reasoning is rule-based MVP logic.

@@ -60,6 +60,12 @@ Important variables:
 - `OCR_LANGUAGE`
 - `OCR_USE_GPU`
 - `OCR_FALLBACK_TO_MOCK`
+- `IMAGE_EMBEDDING_PROVIDER`
+- `TEXT_EMBEDDING_PROVIDER`
+- `IMAGE_EMBEDDING_MODEL`
+- `TEXT_EMBEDDING_MODEL`
+- `EMBEDDING_DEVICE`
+- `EMBEDDING_FALLBACK_TO_MOCK`
 - `NEXT_PUBLIC_API_BASE_URL`
 
 No API keys are hard-coded.
@@ -183,6 +189,37 @@ Behavior:
 - If PaddleOCR is missing and `OCR_FALLBACK_TO_MOCK=false`, startup/model creation raises a controlled configuration error.
 - `OCR_USE_GPU=true` is only useful when PaddleOCR and GPU runtime dependencies are installed on the host/container.
 
+## Embedding Providers
+
+Default embeddings remain deterministic mocks:
+
+```bash
+IMAGE_EMBEDDING_PROVIDER=mock
+TEXT_EMBEDDING_PROVIDER=mock
+```
+
+Optional real providers use `sentence-transformers`:
+
+```bash
+cd backend
+python -m pip install -e ".[embeddings]"
+
+IMAGE_EMBEDDING_PROVIDER=clip
+IMAGE_EMBEDDING_MODEL=sentence-transformers/clip-ViT-B-32
+TEXT_EMBEDDING_PROVIDER=sentence_transformers
+TEXT_EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+EMBEDDING_DEVICE=cpu
+EMBEDDING_FALLBACK_TO_MOCK=true
+```
+
+Notes:
+
+- First run can be slow because model weights may download.
+- `EMBEDDING_DEVICE=cpu` is the safest default. GPU use requires a compatible PyTorch/CUDA runtime.
+- Real model vector dimensions are read from the loaded model output; mock dimensions still use `IMAGE_EMBEDDING_DIM` and `TEXT_EMBEDDING_DIM`.
+- Keep Qdrant collection names aligned with provider and dimension. If an existing collection was created with a different vector size, create a new collection name or recreate the old collection before indexing.
+- If `sentence-transformers` is missing and `EMBEDDING_FALLBACK_TO_MOCK=true`, VietMIRA falls back to deterministic mock embeddings. With fallback disabled, provider creation raises a controlled configuration error.
+
 ## Interactive Search
 
 ```bash
@@ -282,7 +319,8 @@ Reports:
 
 - Docker end-to-end runtime remains pending until the Docker daemon is available.
 - OCR defaults to deterministic mock; PaddleOCR is optional and not installed by default.
-- Captioning, embeddings, ASR, object detection, and reranking are deterministic mock implementations.
+- Embeddings default to deterministic mocks; sentence-transformers providers are optional and not installed by default.
+- Captioning, ASR, object detection, and reranking are deterministic mock implementations.
 - Qdrant indexing/search degrades safely when Qdrant is unavailable.
 - Video ingestion uses fixed-interval keyframes, not scene-boundary detection.
 - Temporal reasoning is MVP rule-based.

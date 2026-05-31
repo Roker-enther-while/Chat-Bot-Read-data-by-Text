@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     image_embedding_dim: int = 64
     text_embedding_dim: int = 64
+    image_embedding_provider: str = "mock"
+    text_embedding_provider: str = "mock"
+    image_embedding_model: str = "sentence-transformers/clip-ViT-B-32"
+    text_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_device: str = "cpu"
+    embedding_fallback_to_mock: bool = True
     image_collection_name: str = "image_frames_clip"
     text_collection_name: str = "text_chunks_dense"
     audio_collection_name: str = "audio_text_dense"

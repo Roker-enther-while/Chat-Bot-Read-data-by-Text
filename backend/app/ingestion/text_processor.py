@@ -10,7 +10,7 @@ from app.core.config import Settings
 from app.db import crud
 from app.db.models import Asset
 from app.db.qdrant import ensure_collection, upsert_point
-from app.models.embedding import TextEmbeddingModel
+from app.models.embedding import TextEmbeddingModel, get_text_embedding_model
 from app.schemas.asset import SegmentCreate
 from app.schemas.evidence import EvidenceItemCreate
 from app.schemas.ingestion import IngestionRequest, IngestionResult
@@ -30,7 +30,7 @@ class TextProcessor:
     ) -> None:
         self.db = db
         self.settings = settings
-        self.embedding_model = embedding_model or TextEmbeddingModel(settings.text_embedding_dim)
+        self.embedding_model = embedding_model or get_text_embedding_model(settings)
         self.storage = LocalStorage(settings.storage_root)
 
     def process(self, asset: Asset, request: IngestionRequest) -> IngestionResult:
