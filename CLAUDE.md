@@ -135,7 +135,7 @@ The required roadmap to finish the project is:
 ### Phase 2.5 — Configurable Object Detection Provider ✅
 Purpose: populate object evidence for image/video search.
 
-### Phase 2.6 — Configurable Reranker Provider
+### Phase 2.6 — Configurable Reranker Provider ✅
 Purpose: improve ranking quality after hybrid retrieval.
 
 ### Phase 2.7 — Video Audio Extraction + ASR
@@ -218,27 +218,26 @@ The current work is Phase 2: turning the mock-first system into a real-model-cap
 
 The next concrete goal is:
 
-**Add reranker to improve ranking quality after hybrid retrieval.**
+**Allow video speech/audio content to be searched through transcript evidence.**
 
 Why this matters:
 
-The system already has hybrid retrieval combining multiple retrievers. But the final ranking can be improved by a reranking step that considers query-document relevance.
+Video ingestion currently creates mock transcripts. Real audio from video is not extracted or transcribed. This limits search quality for speech-based video queries.
 
 Therefore the next implementation target is:
 
-**Phase 2.6 — Configurable Reranker Provider**
+**Phase 2.7 — Video Audio Extraction + ASR**
 
 ## SUCCESS CRITERIA FOR CURRENT NEXT PHASE
 
-Phase 2.6 is successful when:
+Phase 2.7 is successful when:
 
-- reranker provider is configurable (none|mock|cross_encoder)
-- default is no-op (pass-through)
-- cross_encoder is optional
-- missing cross_encoder dependency does not break tests
-- search pipeline optionally applies reranking
-- tests pass
-- docs explain how to enable cross_encoder
+- VideoProcessor can extract audio from video
+- VideoProcessor runs ASR on extracted audio
+- Transcript evidence is stored for video segments
+- Search can find video by transcript content
+- Tests pass
+- Docs explain the feature
 
 ## PROJECT CHARTER
 

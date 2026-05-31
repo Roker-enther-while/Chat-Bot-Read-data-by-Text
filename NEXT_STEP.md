@@ -38,63 +38,59 @@ Expected useful output:
 ## CURRENT EXECUTION OBJECTIVE
 
 Phase 2.5 — Configurable Object Detection Provider is DONE.
+Phase 2.6 — Configurable Reranker Provider is DONE.
 
-The next meaningful improvement is to add reranker for better ranking after hybrid retrieval.
+The next meaningful improvement is to allow video speech/audio content to be searched through transcript evidence.
 
 Current problem:
 
-- Hybrid retrieval combines multiple retrievers via RRF.
-- But there is no reranking step to refine the final order.
-- A reranker can improve ranking quality by considering query-document relevance.
+- Video ingestion creates mock transcripts.
+- Real audio from video is not extracted or transcribed.
+- This limits search quality for speech-based video queries.
 
 ## NEXT PHASE
 
-**Phase 2.6 — Configurable Reranker Provider**
+**Phase 2.7 — Video Audio Extraction + ASR**
 
 ## WHY THIS PHASE EXISTS
 
-Reranking directly supports the core project goal:
+Video audio extraction directly supports the core project goal:
 
-**return better ranked results for natural language queries**
+**find multimedia evidence based on speech/audio content**
+
+It enables queries like:
+
+- "Tìm đoạn video có người nói về du lịch"
+- "Find video where someone mentions motorbike"
+- "Video có tiếng còi"
 
 It improves:
 
-- ranking quality after hybrid retrieval
-- relevance of top-k results
-- evidence quality shown to users
-- benchmark metrics (Recall@K, MRR)
+- transcript evidence quality
+- TranscriptRetriever for video
+- search for speech-based queries
+- benchmark quality
 
 ## IMPLEMENTATION TARGET
 
-Add:
+Add config:
 
 ```text
-RERANKER_PROVIDER=none|mock|cross_encoder
+VIDEO_EXTRACT_AUDIO=true
+VIDEO_AUDIO_ASR_ENABLED=true
+VIDEO_AUDIO_SAMPLE_RATE=16000
+VIDEO_AUDIO_OUTPUT_FORMAT=wav
 ```
-
-Default must remain:
-
-```text
-RERANKER_PROVIDER=none
-```
-
-Do not make cross_encoder mandatory.
 
 ## REQUIRED CODE OUTCOME
 
 After this phase:
 
-- `backend/app/models/reranker.py` exists.
-- It defines:
-  - RerankerResult
-  - RerankerModel
-  - NoOpReranker
-  - MockReranker
-  - CrossEncoderReranker
-  - get_reranker_model(settings)
-- Search pipeline optionally applies reranking.
-- Tests prove fallback behavior.
-- Smoke script exists.
+- VideoProcessor can extract audio from video.
+- VideoProcessor runs ASR on extracted audio.
+- Transcript evidence is stored for video segments.
+- Search can find video by transcript content.
+- Tests prove the flow works.
 
 ## VERIFICATION REQUIRED
 
@@ -104,10 +100,6 @@ Run:
 pytest
 alembic upgrade head --sql
 docker compose config --quiet
-npm run lint
-npm run build
-npm audit --omit=dev
-python scripts/smoke_real_reranker.py --help
 ```
 
 ## DONE CONDITION
@@ -115,47 +107,42 @@ python scripts/smoke_real_reranker.py --help
 Only report DONE if:
 
 - all required verification passes
-- reranker default no-op works
-- cross_encoder missing dependency fallback works
-- search pipeline can apply reranking
+- video ingestion produces transcript evidence
+- search can find video by transcript
 - docs are updated
 - commit is created
 
 Expected commit:
 
 ```bash
-git commit -m "feat: add configurable reranker provider"
+git commit -m "feat: add video audio extraction and ASR ingestion"
 ```
 
 ## BLOCKER CONDITION
 
-Do not block just because sentence-transformers is not installed.
-
 Acceptable non-blocking cases:
 
 - Docker daemon unavailable
-- Python < 3.11 for real smoke
-- sentence-transformers not installed
-- CrossEncoder model cannot download
+- Python < 3.11 for real ASR smoke
+- ffmpeg not installed
 
-These are only blockers for real runtime smoke, not for Phase 2.6 implementation.
+These are only blockers for real runtime smoke, not for Phase 2.7 implementation.
 
 ## AFTER THIS PHASE
 
 Do not stop permanently after Phase 2.5.
 
-After Phase 2.6 is DONE, continue to the next phase in this order unless the user instructs otherwise:
+After Phase 2.7 is DONE, continue to the next phase in this order unless the user instructs otherwise:
 
-1. Phase 2.7 — Video Audio Extraction + ASR
-2. Phase 2.8 — Real Model Runtime Smoke Pack
-3. Phase 2.9 — Demo Dataset Pack
-4. Phase 2.10 — Benchmark + Ablation Report
-5. Phase 2.11 — Similar Search
-6. Phase 2.12 — Timeline Navigation + Before/After Search
-7. Phase 2.13 — Background Ingestion Jobs
-8. Phase 2.14 — Upload Security + Limits
-9. Phase 2.15 — Production Storage Mode with MinIO
-10. Final Phase — Project Completion Audit
+1. Phase 2.8 — Real Model Runtime Smoke Pack
+2. Phase 2.9 — Demo Dataset Pack
+3. Phase 2.10 — Benchmark + Ablation Report
+4. Phase 2.11 — Similar Search
+5. Phase 2.12 — Timeline Navigation + Before/After Search
+6. Phase 2.13 — Background Ingestion Jobs
+7. Phase 2.14 — Upload Security + Limits
+8. Phase 2.15 — Production Storage Mode with MinIO
+9. Final Phase — Project Completion Audit
 
 Each phase must:
 

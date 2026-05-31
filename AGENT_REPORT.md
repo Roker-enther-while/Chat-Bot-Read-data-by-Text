@@ -54,11 +54,11 @@ MVP completed and pushed to main.
 
 Current latest known completed provider phase:
 
-Phase 2.5 — Configurable Object Detection Provider
+Phase 2.6 — Configurable Reranker Provider
 
 Next planned phase:
 
-Phase 2.6 — Configurable Reranker Provider
+Phase 2.7 — Video Audio Extraction + ASR
 
 Known environment limitations:
 
@@ -220,6 +220,39 @@ Commit:
 
 ```text
 db63f92 feat: add configurable object detection provider
+```
+
+### Phase 2.6 — Reranker Provider
+
+Completed:
+
+- RERANKER_PROVIDER=none|mock|cross_encoder
+- RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L-6-v2
+- RERANKER_DEVICE=cpu
+- RERANKER_TOP_K=50
+- RERANKER_FALLBACK_TO_MOCK=true
+- NoOpReranker (default, pass-through)
+- MockReranker (deterministic term-overlap boosting)
+- CrossEncoderReranker (optional real provider)
+- get_reranker_model() factory
+- Search pipeline integration
+- optional backend[reranker]
+- scripts/smoke_real_reranker.py
+- 15 tests covering all scenarios
+
+Verification:
+
+- pytest: 134 passed, 4 warnings
+- Alembic OK
+- docker compose config OK
+- frontend lint/build OK
+- smoke script --help OK
+
+Commit:
+
+```text
+e624966 feat: add configurable reranker provider
+7cdd3ee feat: add reranker env config and optional dependency group
 ```
 
 ## CHANGED FILES
@@ -418,14 +451,14 @@ Project-level remaining issues:
 
 Implement:
 
-Phase 2.6 — Configurable Reranker Provider
+Phase 2.7 — Video Audio Extraction + ASR
 
 Use NEXT_STEP.md.
 
 Expected commit:
 
 ```bash
-git commit -m "feat: add configurable reranker provider"
+git commit -m "feat: add video audio extraction and ASR ingestion"
 ```
 
 ## BLOCKER
@@ -436,4 +469,4 @@ Current known blocker:
 Docker runtime verification blocked by unavailable Docker daemon.
 ```
 
-This does not block Phase 2.6 implementation.
+This does not block Phase 2.7 implementation.
