@@ -54,6 +54,17 @@ class Settings(BaseSettings):
     reranker_top_k: int = 50
     reranker_fallback_to_mock: bool = True
 
+    video_extract_audio: bool = True
+    video_audio_asr_enabled: bool = True
+    video_audio_sample_rate: int = 16000
+    video_audio_output_format: str = "wav"
+
+    max_upload_size_mb: int = 200
+    allowed_image_extensions: str = ".jpg,.jpeg,.png,.webp,.bmp"
+    allowed_video_extensions: str = ".mp4,.avi,.mov,.mkv,.webm"
+    allowed_audio_extensions: str = ".wav,.mp3,.m4a,.flac,.ogg"
+    allowed_text_extensions: str = ".txt,.json,.csv,.md,.pdf,.docx"
+
     media_root: Path = Path("./data/media")
     storage_root: Path = Path("./data/raw")
     processed_root: Path = Path("./data/processed")
