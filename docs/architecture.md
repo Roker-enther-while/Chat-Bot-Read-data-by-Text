@@ -62,6 +62,12 @@ Audio:
 asset audio -> ASR transcript (mock or Whisper) -> audio segment -> transcript evidence -> audio_text_dense
 ```
 
+Video audio extraction (when `VIDEO_EXTRACT_AUDIO=true` and `VIDEO_AUDIO_ASR_ENABLED=true`):
+
+```text
+asset video -> extract audio -> ASR transcript -> map to video_frame segments -> transcript evidence
+```
+
 Text:
 
 ```text

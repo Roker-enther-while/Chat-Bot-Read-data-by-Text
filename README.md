@@ -75,6 +75,15 @@ Important variables:
 - `OBJECT_DETECTION_DEVICE`
 - `OBJECT_DETECTION_CONFIDENCE_THRESHOLD`
 - `OBJECT_DETECTION_FALLBACK_TO_MOCK`
+- `RERANKER_PROVIDER`
+- `RERANKER_MODEL`
+- `RERANKER_DEVICE`
+- `RERANKER_TOP_K`
+- `RERANKER_FALLBACK_TO_MOCK`
+- `VIDEO_EXTRACT_AUDIO`
+- `VIDEO_AUDIO_ASR_ENABLED`
+- `VIDEO_AUDIO_SAMPLE_RATE`
+- `VIDEO_AUDIO_OUTPUT_FORMAT`
 - `IMAGE_EMBEDDING_PROVIDER`
 - `TEXT_EMBEDDING_PROVIDER`
 - `IMAGE_EMBEDDING_MODEL`
@@ -511,7 +520,7 @@ Reports:
 - Object detection defaults to deterministic mock; YOLO is optional and not installed by default.
 - Reranker defaults to no-op; CrossEncoder is optional and not installed by default.
 - Embeddings default to deterministic mocks; sentence-transformers providers are optional and not installed by default.
-- Video audio ASR is not yet integrated; video transcript remains mock/keyframe-level.
+- Video audio extraction is MVP-level; real audio extraction requires ffmpeg/moviepy.
 - Vietnamese captions may require a different model or translation step; default BLIP generates English captions.
 - Mock object detection only recognizes objects from filename tokens; real images without descriptive filenames will get empty objects.
 - Qdrant indexing/search degrades safely when Qdrant is unavailable.

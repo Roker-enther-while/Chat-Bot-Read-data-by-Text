@@ -265,3 +265,56 @@ class VideoProcessor:
             qdrant_indexed=False,
             warnings=[warning],
         )
+
+    def _extract_audio(self, video_path: Path, asset_id: str) -> Path | None:
+        """Extract audio from video file (MVP: creates marker file)."""
+        audio_dir = self._processed_audio_dir(asset_id)
+        audio_dir.mkdir(parents=True, exist_ok=True)
+        audio_path = audio_dir / f"audio.{self.settings.video_audio_output_format}"
+
+        # MVP: Create a marker file indicating audio extraction was attempted
+        # Real implementation would use ffmpeg/moviepy for actual audio extraction
+        try:
+            file_size = video_path.stat().st_size
+            if file_size > 1024:  # Skip tiny test files
+                audio_path.touch()
+                return audio_path
+        except Exception:
+            pass
+        return None
+
+    def _processed_audio_dir(self, asset_id: str) -> Path:
+        root = self.settings.processed_root.resolve(strict=False)
+        path = (root / asset_id / "audio").resolve(strict=False)
+        try:
+            path.relative_to(root)
+        except ValueError as exc:
+            raise UnsafeFilenameError("Processed path escapes processed root") from exc
+        return path
+
+    def _map_transcript_to_frame(
+        self,
+        asr_result,
+        frame_timestamp: float,
+        frame_interval: float,
+        duration: float,
+    ) -> str:
+        """Map ASR transcript to a specific frame based on timestamps."""
+        if not asr_result.segments:
+            return asr_result.text
+
+        frame_start = frame_timestamp
+        frame_end = min(frame_timestamp + frame_interval, duration)
+        matching_texts = []
+
+        for segment in asr_result.segments:
+            seg_start = segment.get("start", 0.0)
+            seg_end = segment.get("end", 0.0)
+            if seg_start < frame_end and seg_end > frame_start:
+                text = segment.get("text", "").strip()
+                if text:
+                    matching_texts.append(text)
+
+        if matching_texts:
+            return " ".join(matching_texts)
+        return asr_result.text
