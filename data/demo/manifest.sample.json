@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "asset_id_hint": "demo_image_001",
+      "path": "images/sample.jpg",
+      "asset_type": "image",
+      "language_hint": "vi",
+      "description": "Sample image for testing",
+      "expected_content": {
+        "objects": [],
+        "ocr": [],
+        "transcript": []
+      }
+    },
+    {
+      "asset_id_hint": "demo_text_001",
+      "path": "text/sample.txt",
+      "asset_type": "text",
+      "language_hint": "vi",
+      "description": "Sample text document",
+      "expected_content": {
+        "objects": [],
+        "ocr": [],
+        "transcript": []
+      }
+    }
+  ]
+}

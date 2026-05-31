@@ -1,0 +1,11 @@
+VietMIRA Demo Text File
+
+This is a sample text file for testing the VietMIRA multimedia retrieval system.
+
+Topics covered:
+- Vietnamese multimedia search
+- Image and video retrieval
+- Audio transcription
+- Text document indexing
+
+The system supports multiple modalities for comprehensive search.
