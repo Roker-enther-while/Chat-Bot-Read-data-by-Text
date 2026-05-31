@@ -124,9 +124,13 @@ Current default implementations are deterministic mocks, except OCR now has an o
   - `SentenceTransformerImageEmbeddingModel`: optional CLIP-compatible image/text provider.
   - `SentenceTransformerTextEmbeddingModel`: optional text embedding provider.
   - `get_image_embedding_model(settings)` and `get_text_embedding_model(settings)`: provider factories with fallback and configuration validation.
-- Reranking: interface placeholder
+- Reranking: `backend/app/models/reranker.py`
+  - `NoOpReranker`: default pass-through (no reranking).
+  - `MockReranker`: deterministic term-overlap boosting.
+  - `CrossEncoderReranker`: optional real reranker selected with `RERANKER_PROVIDER=cross_encoder`.
+  - `get_reranker_model(settings)`: provider factory with fallback and configuration validation.
 
-Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or reranker integrations should replace these interfaces without changing route contracts. PaddleOCR, Whisper, Transformers VLM, and YOLO can already be enabled via optional dependency installation and environment variables.
+Real VietOCR, Whisper/PhoWhisper, CLIP/SigLIP, BGE/e5, YOLO, or CrossEncoder integrations should replace these interfaces without changing route contracts. PaddleOCR, Whisper, Transformers VLM, YOLO, and CrossEncoder can already be enabled via optional dependency installation and environment variables.
 
 ## OCR Provider Configuration
 
@@ -174,6 +178,18 @@ OBJECT_DETECTION_FALLBACK_TO_MOCK=true
 ```
 
 Image and video processors resolve object detection through `get_object_detection_model(settings)`. This keeps default tests and local development on mock object detection while allowing a real YOLO provider in configured environments. Detected objects are stored in `Segment.objects` and used by `ObjectRetriever` during search.
+
+## Reranker Provider Configuration
+
+```text
+RERANKER_PROVIDER=none|mock|cross_encoder
+RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L-6-v2
+RERANKER_DEVICE=cpu
+RERANKER_TOP_K=50
+RERANKER_FALLBACK_TO_MOCK=true
+```
+
+Search service resolves reranker through `get_reranker_model(settings)`. This keeps default tests and local development on no-op reranking while allowing a real CrossEncoder provider in configured environments. Reranking runs after fusion and before result composition; `component_scores` from fusion are preserved.
 
 ## Embedding Provider Configuration
 

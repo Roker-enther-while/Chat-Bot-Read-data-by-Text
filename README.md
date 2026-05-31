@@ -326,6 +326,48 @@ python scripts/smoke_real_object_detection.py --image path/to/sample.jpg
 
 The smoke script requires Python 3.11+ and `backend[object-detection]`.
 
+## Reranker Provider
+
+Default reranker is no-op (pass-through):
+
+```bash
+RERANKER_PROVIDER=none
+```
+
+Optional CrossEncoder reranker can be enabled to improve ranking after hybrid retrieval:
+
+```bash
+cd backend
+python -m pip install -e ".[reranker]"
+RERANKER_PROVIDER=cross_encoder
+RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L-6-v2
+RERANKER_DEVICE=cpu
+RERANKER_TOP_K=50
+RERANKER_FALLBACK_TO_MOCK=true
+```
+
+Behavior:
+
+- `RERANKER_PROVIDER=none`: uses `NoOpReranker`, returns candidates unchanged.
+- `RERANKER_PROVIDER=mock`: uses `MockReranker`, deterministic term-overlap boosting.
+- `RERANKER_PROVIDER=cross_encoder`: tries to import and run sentence-transformers CrossEncoder.
+- If CrossEncoder is missing and `RERANKER_FALLBACK_TO_MOCK=true`, search falls back to `MockReranker`.
+- If CrossEncoder is missing and `RERANKER_FALLBACK_TO_MOCK=false`, raises a controlled configuration error.
+- `RERANKER_MODEL` accepts any sentence-transformers CrossEncoder model name.
+- `RERANKER_TOP_K` controls how many candidates are sent to the reranker.
+- `RERANKER_DEVICE=cpu` is the safest default. GPU use requires a compatible PyTorch/CUDA runtime.
+- First run downloads model weights (~80MB for `ms-marco-MiniLM-L-6-v2`).
+- Reranker preserves `component_scores` from fusion; only final ranking order changes.
+
+Smoke test real reranker without Docker or Qdrant:
+
+```bash
+python scripts/smoke_real_reranker.py
+python scripts/smoke_real_reranker.py --query "person riding a motorbike"
+```
+
+The smoke script requires Python 3.11+ and `backend[reranker]`.
+
 ## Embedding Providers
 
 Default embeddings remain deterministic mocks:
@@ -467,8 +509,8 @@ Reports:
 - ASR defaults to deterministic mock; Whisper is optional and not installed by default.
 - Captioning defaults to deterministic mock; Transformers VLM (BLIP) is optional and not installed by default.
 - Object detection defaults to deterministic mock; YOLO is optional and not installed by default.
+- Reranker defaults to no-op; CrossEncoder is optional and not installed by default.
 - Embeddings default to deterministic mocks; sentence-transformers providers are optional and not installed by default.
-- Reranking is a deterministic mock implementation.
 - Video audio ASR is not yet integrated; video transcript remains mock/keyframe-level.
 - Vietnamese captions may require a different model or translation step; default BLIP generates English captions.
 - Mock object detection only recognizes objects from filename tokens; real images without descriptive filenames will get empty objects.

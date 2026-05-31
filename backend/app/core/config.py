@@ -48,6 +48,12 @@ class Settings(BaseSettings):
     object_detection_confidence_threshold: float = 0.25
     object_detection_fallback_to_mock: bool = True
 
+    reranker_provider: str = "none"
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    reranker_device: str = "cpu"
+    reranker_top_k: int = 50
+    reranker_fallback_to_mock: bool = True
+
     media_root: Path = Path("./data/media")
     storage_root: Path = Path("./data/raw")
     processed_root: Path = Path("./data/processed")
